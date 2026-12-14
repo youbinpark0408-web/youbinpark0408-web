@@ -1,6 +1,6 @@
 {
   "user": "youbinpark0408-web",
-  "generatedAt": "2026-12-14T08:18:30.935Z",
+  "generatedAt": "2026-12-14T09:47:30.203Z",
   "source": "graphql",
   "profile": {
     "login": "youbinpark0408-web",
@@ -12,8 +12,8 @@
     "publicRepos": 2
   },
   "totals": {
-    "contributions": 8,
-    "commits": 6,
+    "contributions": 12,
+    "commits": 10,
     "issues": 0,
     "pullRequests": 0,
     "reviews": 0,
@@ -729,7 +729,7 @@
     {
       "date": "2026-05-04",
       "count": 5,
-      "level": 4
+      "level": 3
     },
     {
       "date": "2026-05-05",
@@ -1848,14 +1848,14 @@
     },
     {
       "date": "2026-12-14",
-      "count": 3,
+      "count": 7,
       "level": 4
     }
   ],
   "repos": [
     {
       "name": "youbinpark0408-web",
-      "description": "NEXUS 2077 ? a cinematic 3D developer universe generated from real GitHub data",
+      "description": "NEXUS 2077 — a cinematic 3D developer universe generated from real GitHub data",
       "url": "https://github.com/youbinpark0408-web/youbinpark0408-web",
       "homepage": "https://youbinpark0408-web.github.io/youbinpark0408-web/",
       "fork": false,
@@ -1863,17 +1863,24 @@
       "stars": 0,
       "forks": 0,
       "createdAt": "2026-12-14T08:17:36Z",
-      "pushedAt": "2026-12-14T08:17:43Z",
-      "sizeKb": 0,
+      "pushedAt": "2026-12-14T09:43:44Z",
+      "sizeKb": 62097,
       "primaryLanguage": "TypeScript",
-      "topics": [],
+      "topics": [
+        "github-actions",
+        "glsl",
+        "profile-readme",
+        "react-three-fiber",
+        "three-js",
+        "webgl"
+      ],
       "languages": {
-        "TypeScript": 104113,
-        "JavaScript": 39082,
-        "CSS": 11520,
+        "TypeScript": 109289,
+        "JavaScript": 48485,
+        "CSS": 11710,
         "HTML": 1350
       },
-      "commits": 2
+      "commits": 9
     },
     {
       "name": "guidepage",
@@ -1905,31 +1912,31 @@
     },
     "activeDays": 2,
     "busiestDay": {
-      "date": "2026-05-04",
-      "count": 5
+      "date": "2026-12-14",
+      "count": 7
     },
     "firstDay": "2025-12-14",
     "lastDay": "2026-12-14",
     "languages": [
       {
         "name": "JavaScript",
-        "bytes": 121079,
-        "share": 0.4228297841133702
+        "bytes": 130482,
+        "share": 0.43331794648698374
       },
       {
         "name": "TypeScript",
-        "bytes": 104113,
-        "share": 0.36358144115325786
+        "bytes": 109289,
+        "share": 0.3629380684969265
       },
       {
         "name": "CSS",
-        "bytes": 59452,
-        "share": 0.20761714521187064
+        "bytes": 59642,
+        "share": 0.19806524244245707
       },
       {
         "name": "HTML",
         "bytes": 1710,
-        "share": 0.005971629521501359
+        "share": 0.005678742573632702
       }
     ],
     "months": [
@@ -1983,7 +1990,7 @@
       },
       {
         "month": "2026-12",
-        "count": 3
+        "count": 7
       }
     ],
     "stars": 0,

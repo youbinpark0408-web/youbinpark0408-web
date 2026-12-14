@@ -95,7 +95,7 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/telemetry-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="assets/telemetry-light.svg">
-  <img src="assets/telemetry-dark.svg" width="100%" alt="GitHub activity: 8 contributions in the last year, 2 active days, 2 public repositories.">
+  <img src="assets/telemetry-dark.svg" width="100%" alt="GitHub activity: 12 contributions in the last year, 2 active days, 2 public repositories.">
 </picture>
 
 ### ✦ Explore My Universe
