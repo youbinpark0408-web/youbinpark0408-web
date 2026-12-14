@@ -1,0 +1,68 @@
+name: Render cinematics
+
+# Expensive WebGL renders (Playwright + FFmpeg). Runs only when the scene
+# changes, on demand, when city data changes, and on seasonal events.
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: 'Subset to render (space separated: banner metropolis galaxy portals). Empty = all.'
+        required: false
+        default: ''
+  push:
+    branches: [main]
+    paths:
+      - 'site/src/world/**'
+      - 'site/src/RenderStage.tsx'
+      - 'site/public/textures/**'
+  schedule:
+    - cron: '0 1 15 12 *' # winter: snow from Dec 15
+    - cron: '0 1 1 1 *' # new year: fireworks Jan 1–7
+    - cron: '0 1 8 1 *' # back to the regular sky
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: render
+  cancel-in-progress: true
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+
+      - name: Render (software WebGL via SwiftShader)
+        env:
+          CI: 'true'
+        run: node scripts/render-assets.mjs ${{ github.event.inputs.only }}
+
+      - name: Rebuild README
+        run: node scripts/build-readme.mjs
+
+      - name: Commit renders
+        id: commit
+        run: |
+          git config user.name "nexus-2077-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets site/public/media README.md
+          if git diff --cached --quiet; then echo "changed=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          git commit -m "chore(render): refresh cinematic assets"
+          git pull --rebase
+          git push
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Deploy Pages
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml

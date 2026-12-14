@@ -1,0 +1,39 @@
+{
+  "name": "nexus-2077",
+  "private": true,
+  "version": "1.0.0",
+  "description": "NEXUS 2077 — cinematic GitHub developer universe for youbinpark0408-web",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --config site/vite.config.ts",
+    "build": "tsc -p site/tsconfig.json --noEmit && vite build --config site/vite.config.ts",
+    "preview": "vite preview --config site/vite.config.ts",
+    "data": "node scripts/fetch-data.mjs",
+    "cards": "node scripts/render-cards.mjs",
+    "render": "node scripts/render-assets.mjs",
+    "verify": "node scripts/verify.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.3.2",
+    "@fontsource-variable/space-grotesk": "^5.3.1",
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "@react-three/drei": "^9.122.0",
+    "@react-three/fiber": "^8.18.0",
+    "@react-three/postprocessing": "^2.19.1",
+    "postprocessing": "^6.37.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "simple-icons": "^13.21.0",
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@types/three": "^0.170.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "ffmpeg-static": "^5.2.0",
+    "playwright": "^1.49.1",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.7"
+  }
+}

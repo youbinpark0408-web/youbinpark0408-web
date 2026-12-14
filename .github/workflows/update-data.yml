@@ -1,0 +1,72 @@
+name: Update data
+
+# Daily, cheap: refresh GitHub data, telemetry cards and README.
+# Heavy 3D renders and the Pages deploy are dispatched only when data changed.
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: update-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+
+      - name: Snapshot previous calendar
+        run: node -e "const d=require('./data/github.json');console.log(JSON.stringify({days:d.days,repos:d.repos.map(r=>[r.name,r.commits,r.languages])}))" > /tmp/before.json
+
+      - name: Fetch GitHub data (keeps last good data on failure)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/fetch-data.mjs
+
+      - name: Telemetry cards + README
+        run: |
+          node scripts/render-cards.mjs
+          node scripts/build-readme.mjs
+
+      - name: Detect city-shaping changes
+        id: diff
+        run: |
+          node -e "const d=require('./data/github.json');console.log(JSON.stringify({days:d.days,repos:d.repos.map(r=>[r.name,r.commits,r.languages])}))" > /tmp/after.json
+          if cmp -s /tmp/before.json /tmp/after.json; then echo "city=false" >> "$GITHUB_OUTPUT"; else echo "city=true" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Commit
+        id: commit
+        run: |
+          git config user.name "nexus-2077-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data assets README.md site/public
+          if git diff --cached --quiet; then echo "changed=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          git commit -m "chore(data): refresh GitHub telemetry"
+          git pull --rebase
+          git push
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      # Pushes made with GITHUB_TOKEN do not trigger workflows; dispatch explicitly.
+      - name: Re-render city loops
+        if: steps.diff.outputs.city == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run render.yml -f only="metropolis portals"
+
+      - name: Deploy Pages
+        if: steps.commit.outputs.changed == 'true' && steps.diff.outputs.city != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml
