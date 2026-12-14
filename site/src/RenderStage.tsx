@@ -4,7 +4,7 @@ import { Suspense, useEffect, useMemo } from 'react';
 import * as THREE from 'three';
 import { IDENTITY } from './content';
 import { currentSeason, fmtDate, type GithubData } from './data';
-import { nexusClock, TAU, useNexusFrame } from './world/clock';
+import { nexusClock, useNexusFrame } from './world/clock';
 import { GALAXY_POS } from './world/Galaxy';
 import { ringSlot, RING, buildRepoLandmarks } from './world/layout';
 import { HERO, STATION_POS, World } from './world/World';
@@ -16,7 +16,7 @@ import { HERO, STATION_POS, World } from './world/World';
  */
 export type RenderMode = string;
 
-export const RENDER_LOOPS: Record<string, number> = { banner: 12, metropolis: 24, galaxy: 24 };
+export const RENDER_LOOPS: Record<string, number> = { banner: 12, metropolis: 12, galaxy: 24 };
 
 declare global {
   interface Window {
@@ -31,6 +31,8 @@ function Driver({ loop }: { loop: number }) {
     nexusClock.manual = true;
     const frame = async (t: number) => {
       nexusClock.t = t;
+      // twice: Html labels and the rig both update in useFrame, so the second pass sees the settled camera
+      advance(performance.now());
       advance(performance.now());
       await new Promise((r) => requestAnimationFrame(() => r(null)));
     };
@@ -51,25 +53,23 @@ function Driver({ loop }: { loop: number }) {
 function Rig({ mode, data }: { mode: string; data: GithubData }) {
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
   const repoSpots = useMemo(() => buildRepoLandmarks(data.repos).spots, [data]);
-  useNexusFrame((t) => {
+  useNexusFrame(() => {
     if (mode === 'banner') {
-      const p = (t / RENDER_LOOPS.banner) * TAU;
-      const fwd = HERO.target.clone().sub(HERO.pos).normalize();
-      const right = fwd.clone().cross(new THREE.Vector3(0, 1, 0)).normalize();
-      camera.position.copy(HERO.pos).addScaledVector(right, Math.sin(p) * 16).addScaledVector(fwd, Math.cos(p) * 10 - 10);
-      camera.position.y += Math.sin(p * 2) * 2.5;
-      camera.lookAt(HERO.target.clone().addScaledVector(right, Math.sin(p) * 40));
+      // Locked-off cinematic camera: life comes from ships, traffic, beacons and stars.
+      // A static frame keeps windows free of temporal shimmer and lets the animated
+      // WebP encode only what moves, so quality can stay high.
+      camera.position.copy(HERO.pos);
+      camera.lookAt(HERO.target);
       camera.fov = 38;
     } else if (mode === 'metropolis') {
-      const a = (t / RENDER_LOOPS.metropolis) * TAU + 0.9;
-      camera.position.set(RING.x + Math.cos(a) * 225, 88, RING.z + Math.sin(a) * 225);
-      camera.lookAt(RING.x, 34, RING.z);
-      camera.fov = 40;
+      const a = 0.9;
+      camera.position.set(RING.x + Math.cos(a) * 205, 118, RING.z + Math.sin(a) * 205);
+      camera.lookAt(RING.x, 22, RING.z);
+      camera.fov = 42;
     } else if (mode === 'galaxy') {
-      const a = Math.sin((t / RENDER_LOOPS.galaxy) * TAU) * 0.18;
       const g = new THREE.Vector3(...GALAXY_POS);
-      camera.position.set(g.x + Math.sin(a) * 380, g.y + 95, g.z + Math.cos(a) * 380);
-      camera.lookAt(g.x, g.y + 30, g.z);
+      camera.position.set(g.x + 20, g.y + 360, g.z + 540);
+      camera.lookAt(g.x, g.y - 30, g.z + 30);
       camera.fov = 42;
     } else if (mode.startsWith('portal-')) {
       const name = mode.slice(7);
@@ -107,8 +107,9 @@ function MetropolisLabels({ data }: { data: GithubData }) {
       {top.map(({ d, i }) => {
         const s = ringSlot(i + first);
         const h = 10 + 20 * Math.sqrt(d.count);
+        const k = top.findIndex((x) => x.d.date === d.date);
         return (
-          <Html key={d.date} position={[s.x, h + 8, s.z]} center zIndexRange={[20, 0]}>
+          <Html key={d.date} position={[s.x, h + 10 + k * 22, s.z]} center zIndexRange={[20, 0]}>
             <div className="callout">
               <b>{d.count}</b> contributions
               <span>{fmtDate(d.date)}</span>
@@ -128,12 +129,12 @@ export function RenderStage({ mode, data }: { mode: string; data: GithubData }) 
     <div className={`render-stage render-${mode.split('-')[0]}`}>
       <Canvas
         frameloop="never"
-        dpr={1}
+        dpr={window.devicePixelRatio}
         gl={{ preserveDrawingBuffer: true, antialias: false, powerPreference: 'high-performance' }}
         camera={{ position: [0, 100, 300], fov: 40, near: 0.5, far: 20000 }}
       >
         <Suspense fallback={null}>
-          <World data={data} quality="high" night season={season} labels={mode === 'galaxy'} dpr={1} />
+          <World data={data} quality="high" night season={season} labels={mode === 'galaxy'} dpr={window.devicePixelRatio} />
           {mode === 'metropolis' && <MetropolisLabels data={data} />}
           <Rig mode={mode} data={data} />
           <Driver loop={loop} />

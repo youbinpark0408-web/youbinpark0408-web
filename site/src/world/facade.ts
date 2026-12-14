@@ -62,12 +62,12 @@ export function createFacadeMaterial(angular: boolean) {
         {
           float style = vInfo.z;
           nxSide = 1.0 - vFacade.z;
-          vec2 cellSize = style < 0.5 ? vec2(0.9, 0.62) : (style < 1.5 ? vec2(0.75, 0.62) : vec2(0.45, 0.62));
+          vec2 cellSize = style < 0.5 ? vec2(0.9, 0.62) : (style < 1.5 ? vec2(0.75, 0.62) : (style < 2.5 ? vec2(0.45, 0.62) : vec2(1.1, 0.62)));
           vec2 cell = vec2(vFacade.x, vFacade.y) / cellSize;
           nxId = floor(cell);
           vec2 f = fract(cell);
-          float mx = style < 0.5 ? 0.06 : (style < 1.5 ? 0.24 : 0.42);
-          float my = style < 0.5 ? 0.12 : 0.3;
+          float mx = style < 0.5 ? 0.06 : (style < 1.5 ? 0.24 : (style < 2.5 ? 0.42 : 0.38));
+          float my = style < 0.5 ? 0.12 : (style < 2.5 ? 0.3 : 0.36);
           float sharp = step(mx, f.x) * step(f.x, 1.0 - mx * 0.35) * step(my, f.y) * step(f.y, 0.94);
           float coverage = (1.0 - mx * 1.35) * (0.94 - my);
           nxSharp = sharp;
@@ -77,6 +77,11 @@ export function createFacadeMaterial(angular: boolean) {
           nxWin = mix(coverage, sharp, nxDetail) * nxSide;
           nxWin *= step(1.6, vFacade.y) * step(vFacade.y, vHeight - 1.0);
           vec3 frame = mix(vec3(0.035, 0.042, 0.08), vec3(0.06, 0.06, 0.11), vInfo.w);
+          if (style > 2.5) frame = vec3(0.075, 0.072, 0.08) * (0.85 + 0.3 * nxHash(floor(vFacade.xy * vec2(0.5, 0.25))));
+          // mechanical floors every 14 storeys: solid louvred band
+          float mech = step(0.5, fract(nxId.y / 14.0 + 0.04)) * step(fract(nxId.y / 14.0 + 0.04), 0.5 + 1.0 / 14.0);
+          sharp *= 1.0 - mech;
+          nxSharp = sharp;
           vec3 glass = vec3(0.012, 0.018, 0.04);
           float grade = smoothstep(0.0, vHeight, vFacade.y);
           diffuseColor.rgb = mix(frame * (0.7 + 0.5 * grade), glass, nxWin);
@@ -86,12 +91,12 @@ export function createFacadeMaterial(angular: boolean) {
       .replace(
         '#include <roughnessmap_fragment>',
         `#include <roughnessmap_fragment>
-        roughnessFactor = mix(0.6, 0.08, nxWin);`,
+        roughnessFactor = mix(vInfo.z > 2.5 ? 0.9 : 0.6, 0.08, nxWin);`,
       )
       .replace(
         '#include <metalnessmap_fragment>',
         `#include <metalnessmap_fragment>
-        metalnessFactor = mix(0.55, 0.95, nxWin);`,
+        metalnessFactor = mix(vInfo.z > 2.5 ? 0.05 : 0.55, 0.95, nxWin);`,
       )
       .replace(
         '#include <emissivemap_fragment>',
@@ -145,7 +150,7 @@ export function createFacadeMaterial(angular: boolean) {
 
 // ---------- geometries (base at y = 0, unit footprint) ----------
 
-export type Shape = 'box' | 'cyl' | 'taper' | 'hex';
+export type Shape = 'box' | 'cyl' | 'taper' | 'hex' | 'twist' | 'crown';
 
 export function createShapeGeometry(shape: Shape): THREE.BufferGeometry {
   let g: THREE.BufferGeometry;
@@ -160,6 +165,25 @@ export function createShapeGeometry(shape: Shape): THREE.BufferGeometry {
     case 'hex':
       g = new THREE.CylinderGeometry(0.5, 0.5, 1, 6, 1);
       break;
+    case 'twist': {
+      // square tower rotating 60° from base to crown, slightly tapering
+      g = new THREE.BoxGeometry(1, 1, 1, 1, 24, 1);
+      const pos = g.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        const y = pos.getY(i) + 0.5;
+        const a = y * (Math.PI / 3);
+        const k = 1 - y * 0.18;
+        const x = pos.getX(i) * k;
+        const z = pos.getZ(i) * k;
+        pos.setXYZ(i, x * Math.cos(a) - z * Math.sin(a), pos.getY(i), x * Math.sin(a) + z * Math.cos(a));
+      }
+      g.computeVertexNormals();
+      break;
+    }
+    case 'crown':
+      g = new THREE.ConeGeometry(0.5 * Math.SQRT2, 1, 4, 1);
+      g.rotateY(Math.PI / 4);
+      break;
     default:
       g = new THREE.BoxGeometry(1, 1, 1);
   }
@@ -167,4 +191,4 @@ export function createShapeGeometry(shape: Shape): THREE.BufferGeometry {
   return g;
 }
 
-export const isAngular = (s: Shape) => s === 'cyl' || s === 'hex';
+export const isAngular = (s: Shape) => s === 'cyl' || s === 'hex' || s === 'twist';

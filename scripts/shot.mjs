@@ -8,7 +8,7 @@ import { launchOptions } from './browser.mjs';
 
 const [url, out, w = '1600', h = '560', t = '0'] = process.argv.slice(2);
 const browser = await chromium.launch(launchOptions());
-const page = await browser.newPage({ viewport: { width: +w, height: +h } });
+const page = await browser.newPage({ viewport: { width: +w, height: +h }, deviceScaleFactor: +(process.env.DPR || 1) });
 const logs = [];
 page.on('console', (m) => (process.env.VERBOSE || m.type() === 'error' || m.type() === 'warning') && logs.push(`[${m.type()}] ${m.text()}`));
 page.on('pageerror', (e) => logs.push(`[pageerror] ${e.message}`));

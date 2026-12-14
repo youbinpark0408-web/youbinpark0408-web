@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { createFacadeMaterial, createShapeGeometry, isAngular, type Shape } from './facade';
 import type { Piece } from './layout';
 
-const SHAPES: Shape[] = ['box', 'cyl', 'taper', 'hex'];
+const SHAPES: Shape[] = ['box', 'cyl', 'taper', 'hex', 'twist', 'crown'];
 const geometryCache = new Map<Shape, THREE.BufferGeometry>();
 const materialCache = new Map<boolean, THREE.MeshStandardMaterial>();
 const geo = (s: Shape) => geometryCache.get(s) ?? geometryCache.set(s, createShapeGeometry(s)).get(s)!;

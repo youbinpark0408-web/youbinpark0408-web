@@ -181,28 +181,29 @@ const SNOW_VERT = /* glsl */ `
   uniform float uTime;
   uniform float uLoop;
   uniform float uPixel;
+  uniform float uTop;
   attribute vec3 aS; // laps, offset, size
   varying vec3 vColor;
   varying float vAlpha;
   void main() {
     float u = fract(aS.y + aS.x * uTime / uLoop);
     vec3 p = position;
-    p.y = 220.0 - u * 230.0;
+    p.y = uTop - u * (uTop + 10.0);
     float sw = 6.2831853 * (uTime / uLoop * 2.0 + aS.y);
     p.x += sin(sw) * 2.5;
     p.z += cos(sw) * 2.5;
     vec4 wp = modelMatrix * vec4(p, 1.0);
     vColor = vec3(0.85, 0.9, 1.0);
-    vAlpha = 0.55 * smoothstep(0.0, 0.05, u) * smoothstep(1.0, 0.95, u);
+    vAlpha = 0.8 * smoothstep(0.0, 0.05, u) * smoothstep(1.0, 0.95, u);
     vec4 mv = viewMatrix * wp;
-    gl_PointSize = aS.z * uPixel * (240.0 / -mv.z);
+    gl_PointSize = clamp(aS.z * uPixel * (420.0 / -mv.z), 1.0, 26.0 * uPixel);
     gl_Position = projectionMatrix * mv;
     vec4 mvPosition = mv;
     #include <fog_vertex>
   }
 `;
 
-export function Snow({ center = [0, 0, 0] as [number, number, number], radius = 420, count = 6000 }) {
+export function Snow({ center = [0, 0, 0] as [number, number, number], radius = 420, count = 6000, top = 220 }) {
   const geometry = useMemo(() => {
     const r = rng(1225);
     const pos = new Float32Array(count * 3);
@@ -219,10 +220,8 @@ export function Snow({ center = [0, 0, 0] as [number, number, number], radius = 
     return g;
   }, [count, radius]);
   const material = useMemo(() => {
-    const m = pointsMaterial(SNOW_VERT, POINT_FRAG);
-    m.blending = THREE.NormalBlending;
-    return m;
-  }, []);
+    return pointsMaterial(SNOW_VERT, POINT_FRAG, { uTop: { value: top } });
+  }, [top]);
   return <points geometry={geometry} material={material} position={center} frustumCulled={false} />;
 }
 
@@ -233,19 +232,20 @@ const FIREWORK_VERT = /* glsl */ `
   uniform float uPixel;
   attribute vec3 aDir;
   attribute vec3 aF; // burst offset, colour, speed
+  attribute float aT; // trail sample index (0 = spark head)
   varying vec3 vColor;
   varying float vAlpha;
   void main() {
-    float u = fract(uTime / uLoop * 2.0 + aF.x);
+    float u = fract(uTime / uLoop * 2.0 + aF.x) - aT * 0.009;
     float burst = smoothstep(0.05, 0.25, u);
-    vec3 p = position + aDir * aF.z * (1.0 - pow(1.0 - burst, 3.0)) * 38.0;
-    p.y -= pow(max(u - 0.2, 0.0), 2.0) * 60.0;
+    vec3 p = position + aDir * aF.z * (1.0 - pow(1.0 - burst, 3.0)) * 70.0;
+    p.y -= pow(max(u - 0.2, 0.0), 2.0) * 90.0;
     // rising trail before burst
     p = mix(position - vec3(0.0, 90.0 * (1.0 - u / 0.06), 0.0), p, step(0.06, u));
-    vColor = aF.y < 0.5 ? vec3(0.5, 0.85, 1.0) : (aF.y < 1.5 ? vec3(0.8, 0.65, 1.0) : vec3(1.0, 0.85, 0.7));
-    vAlpha = (u < 0.06 ? 0.6 : (1.0 - smoothstep(0.25, 0.7, u)) * 1.4);
+    vColor = aF.y < 0.5 ? vec3(0.25, 0.8, 1.0) : (aF.y < 1.5 ? vec3(0.7, 0.45, 1.0) : vec3(1.0, 0.75, 0.45));
+    vAlpha = (u < 0.06 ? 0.9 * step(aT, 0.5) : (1.0 - smoothstep(0.3, 0.75, u)) * 2.4) * (1.0 - aT / 5.0) * step(0.0, u);
     vec4 mv = modelViewMatrix * vec4(p, 1.0);
-    gl_PointSize = uPixel * 3.2 * (520.0 / -mv.z);
+    gl_PointSize = clamp(uPixel * (4.5 - aT * 0.6) * (700.0 / -mv.z), 1.2, 18.0 * uPixel);
     gl_Position = projectionMatrix * mv;
     vec4 mvPosition = mv;
     #include <fog_vertex>
@@ -255,25 +255,32 @@ const FIREWORK_VERT = /* glsl */ `
 export function Fireworks({ spots }: { spots: [number, number, number][] }) {
   const geometry = useMemo(() => {
     const r = rng(2027);
-    const per = 260;
+    const per = 160;
     const pos: number[] = [];
     const dir: number[] = [];
     const f: number[] = [];
+    const tr: number[] = [];
     spots.forEach((s, k) => {
       const off = k / spots.length;
       const col = k % 3;
       for (let i = 0; i < per; i++) {
         const th = r() * Math.PI * 2;
         const ph = Math.acos(2 * r() - 1);
-        pos.push(...s);
-        dir.push(Math.sin(ph) * Math.cos(th), Math.cos(ph), Math.sin(ph) * Math.sin(th));
-        f.push(off, col, 0.75 + r() * 0.25);
+        const dv = [Math.sin(ph) * Math.cos(th), Math.cos(ph), Math.sin(ph) * Math.sin(th)];
+        const sp = 0.75 + r() * 0.25;
+        for (let t = 0; t < 5; t++) {
+          pos.push(...s);
+          dir.push(...dv);
+          f.push(off, col, sp);
+          tr.push(t);
+        }
       }
     });
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pos), 3));
     g.setAttribute('aDir', new THREE.BufferAttribute(new Float32Array(dir), 3));
     g.setAttribute('aF', new THREE.BufferAttribute(new Float32Array(f), 3));
+    g.setAttribute('aT', new THREE.BufferAttribute(new Float32Array(tr), 1));
     return g;
   }, [spots]);
   const material = useMemo(() => pointsMaterial(FIREWORK_VERT, POINT_FRAG), []);

@@ -31,6 +31,7 @@ function Fallback({ data }: { data: GithubData | null }) {
         <p>
           {IDENTITY.role} — {IDENTITY.motto}
         </p>
+        <p lang="ko">{IDENTITY.ko}</p>
         <p className="muted">Your browser has WebGL disabled, so the interactive 3D universe is replaced by this summary.</p>
         {data && (
           <>

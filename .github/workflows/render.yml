@@ -31,8 +31,11 @@ concurrency:
 
 jobs:
   render:
+    # Commits that already carry fresh local GPU renders say so and skip the CPU re-render.
+    if: ${{ github.event_name != 'push' || !contains(github.event.head_commit.message, '[assets rendered]') }}
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    # 2x supersampled frames on SwiftShader (CPU) are slow; seasonal/full renders need headroom.
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

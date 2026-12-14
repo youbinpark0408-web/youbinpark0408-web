@@ -11,6 +11,20 @@
 
 <br>
 
+### 안녕하세요 · Hello
+
+**프론트엔드 개발자 youbinpark0408-web입니다.**
+React와 TypeScript로 사용자 경험을 만들고, Docker · Kubernetes 기반의 배포 환경과 RAG 같은 AI 기술을 웹 서비스에 연결하는 일에 관심이 많습니다.
+
+<sub>Frontend developer building with React & TypeScript — interested in container-based delivery and bringing AI (RAG, LLM apps) to the web.</sub>
+
+| 분야 · Area | 기술 · Skills |
+| --- | --- |
+| Frontend | React · TypeScript · JavaScript · Frontend Architecture |
+| 3D / Graphics | Three.js · React Three Fiber · GLSL |
+| Infra · DevOps | Docker · Kubernetes · Git · GitHub Actions |
+| AI | RAG · AI Engineering |
+
 ### Living Contribution Metropolis
 
 <a href="https://youbinpark0408-web.github.io/youbinpark0408-web/?view=district"><img src="assets/metropolis.webp" width="100%" alt="A circular plaza of 366 day-lots; days with contributions rise as lit towers around a landmark for each public repository."></a>
@@ -19,7 +33,7 @@
 
 ### Technology Galaxy
 
-<a href="https://youbinpark0408-web.github.io/youbinpark0408-web/?view=galaxy"><img src="assets/galaxy.webp" width="100%" alt="Seven technology planets orbiting a central star: React, TypeScript, JavaScript, Frontend Architecture, Docker, Git and AI Engineering."></a>
+<a href="https://youbinpark0408-web.github.io/youbinpark0408-web/?view=galaxy"><img src="assets/galaxy.webp" width="100%" alt="Nine technology planets orbiting a central star: React, TypeScript, JavaScript, Frontend Architecture, Docker, Git, Kubernetes, RAG and AI Engineering."></a>
 
 | Planet | Public evidence |
 | --- | --- |
@@ -28,6 +42,8 @@
 | JavaScript | 42.3% of public code |
 | Frontend Architecture | Recoil atoms + IndexedDB effects (Guidepage) |
 | Docker | focus area |
+| Kubernetes | focus area |
+| RAG | focus area |
 | Git | 12 commits across 2 public repositories |
 | AI Engineering | focus area |
 
@@ -66,10 +82,12 @@ Excel-driven guide review workspace — import a guide sheet, review it as a tab
 <summary><b>How this profile is built</b></summary>
 <br>
 
-- **World** — React Three Fiber scene with instanced procedural architecture (~6,500 building pieces in about a dozen draw calls), a GLSL curtain-wall shader with band-limited windows, analytic ring shadows, GPU particle traffic and bloom / ACES tone mapping.
+- **World** — React Three Fiber scene with instanced procedural architecture (box, cylinder, tapered, hex and twisting towers, crowns, sky-bridges; glass, metal and concrete façades), a GLSL curtain-wall shader with band-limited windows, an 8K Milky Way sky and 4K ringed planet, N8AO ambient occlusion, GPU particle traffic and bloom / ACES tone mapping.
 - **Data** — `scripts/fetch-data.mjs` reads the GitHub GraphQL API daily in Actions (public REST + calendar fallback) and keeps the last good snapshot if the API fails. No token ever reaches the browser.
-- **Renders** — `scripts/render-assets.mjs` drives a deterministic render page with Playwright, frame by frame, and encodes seamless loops with FFmpeg. Heavy renders run only on demand, on scene changes and on seasonal events (winter snow from Dec 15, New Year fireworks Jan 1–7).
+- **Renders** — `scripts/render-assets.mjs` drives a deterministic render page with Playwright frame by frame at 2× supersampling (3840 px wide for the banner) plus 4× MSAA, downsamples with Lanczos-3 into lossless PNG masters and encodes once to animated WebP (q88, sharp-YUV) with sharp. Format comparison and before/after: [docs/quality](docs/quality/REPORT.md). Heavy renders run only on demand, on scene changes and on seasonal events (winter snow from Dec 15, New Year fireworks Jan 1–7).
 - **Site** — the interactive universe is deployed to GitHub Pages with a WebGL-free fallback.
 
-Planet textures © Solar System Scope (CC BY 4.0). Brand icons from Simple Icons (CC0); trademarks belong to their owners. See [NOTICE.md](NOTICE.md).
+<a href="docs/quality/REPORT.md"><img src="docs/quality/before-after-zoom.png" width="100%" alt="Before and after: the old q55 WebP upscaled on screen versus the supersampled q95 render, at 2x zoom."></a>
+
+Planet and Milky Way textures © Solar System Scope (CC BY 4.0). Brand icons from Simple Icons (CC0); trademarks belong to their owners. See [NOTICE.md](NOTICE.md).
 </details>

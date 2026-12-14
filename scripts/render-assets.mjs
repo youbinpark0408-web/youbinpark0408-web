@@ -2,22 +2,28 @@
 /**
  * Cinematic README renders.
  *
- *   node scripts/render-assets.mjs [banner metropolis galaxy portals] [--fast]
+ *   node scripts/render-assets.mjs [banner metropolis galaxy portals] [--fast] [--keep]
  *
- * Builds the site, serves dist/ locally, drives the deterministic render page
- * (?render=…) frame by frame with Playwright, then encodes seamless loops with
- * FFmpeg: animated WebP (GitHub renders it, and it is several times smaller than
- * GIF at this quality — a GIF can still be produced by setting gifW) plus a JPEG poster.
- * Expensive: run on demand / on season changes, not on every data refresh.
+ * Pipeline (each step chosen from measurements, see docs/quality/REPORT.md):
+ *  1. Build the site, serve dist/ locally.
+ *  2. Drive the deterministic render page (?render=…) frame by frame with
+ *     Playwright at deviceScaleFactor 2 → every frame is rendered at 2× the
+ *     output size (SSAA) with 4× MSAA on top.
+ *  3. Downsample each frame with Lanczos-3 (sharp) into a lossless PNG master.
+ *  4. Encode the loop once with libwebp via sharp: high quality, sharp-YUV
+ *     chroma (smartSubsample) so text and thin neon lines keep their colour.
+ *     The camera is locked off, so frames after the first only carry the parts
+ *     that move.
+ * Expensive: runs on demand / on scene or season changes, not on every data refresh.
  */
 import { spawnSync } from 'node:child_process';
 import { createReadStream, existsSync, statSync } from 'node:fs';
-import { copyFile, mkdir, rm } from 'node:fs/promises';
+import { mkdir, rm, writeFile } from 'node:fs/promises';
 import http from 'node:http';
 import { extname, join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
-import ffmpeg from 'ffmpeg-static';
+import sharp from 'sharp';
 import { chromium } from 'playwright';
 import { launchOptions } from './browser.mjs';
 
@@ -27,8 +33,10 @@ const OUT = join(ROOT, 'assets');
 const MEDIA = join(ROOT, 'site/public/media');
 const args = process.argv.slice(2);
 const FAST = args.includes('--fast');
+const KEEP = args.includes('--keep');
 const wanted = args.filter((a) => !a.startsWith('--'));
 const want = (k) => !wanted.length || wanted.includes(k);
+const SSAA = Number(process.env.NEXUS_SSAA || 2);
 
 function season(now = new Date()) {
   if (process.env.NEXUS_SEASON) return process.env.NEXUS_SEASON;
@@ -39,16 +47,12 @@ function season(now = new Date()) {
   return 'none';
 }
 
+// w/h are output pixels; frames are rendered at w*SSAA × h*SSAA.
 const JOBS = [
-  { key: 'banner', mode: 'banner', w: 1600, h: 560, loop: 12, fps: FAST ? 6 : 10, out: 'banner', webpW: 1000, gifW: 0, q: 55 },
-  { key: 'metropolis', mode: 'metropolis', w: 1280, h: 600, loop: 24, fps: FAST ? 4 : 8, out: 'metropolis', webpW: 800, gifW: 0, q: 48 },
-  { key: 'galaxy', mode: 'galaxy', w: 1280, h: 640, loop: 24, fps: FAST ? 4 : 10, out: 'galaxy', webpW: 860, gifW: 0, q: 60 },
+  { key: 'banner', mode: 'banner', w: 1920, h: 672, loop: 12, fps: FAST ? 4 : 12, q: 95 },
+  { key: 'metropolis', mode: 'metropolis', w: 1600, h: 800, loop: 12, fps: FAST ? 4 : 12, q: 86 },
+  { key: 'galaxy', mode: 'galaxy', w: 1600, h: 800, loop: 24, fps: FAST ? 3 : 8, q: 84 },
 ];
-
-function run(cmd, argv) {
-  const r = spawnSync(cmd, argv, { stdio: ['ignore', 'inherit', 'inherit'] });
-  if (r.status !== 0) throw new Error(`${cmd} ${argv.slice(0, 4).join(' ')}… exited ${r.status}`);
-}
 
 function serve(dir) {
   const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.webp': 'image/webp' };
@@ -62,11 +66,21 @@ function serve(dir) {
   return new Promise((ok) => server.listen(0, '127.0.0.1', () => ok(server)));
 }
 
-const kb = (f) => `${(statSync(f).size / 1024).toFixed(0)} KB`;
+const mb = (f) => `${(statSync(f).size / 1e6).toFixed(2)} MB`;
+
+async function openStage(browser, base, mode, w, h) {
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: SSAA });
+  const page = await ctx.newPage();
+  page.on('pageerror', (e) => console.error(`[${mode}] ${e.message}`));
+  await page.goto(`${base}?render=${mode}&season=${season()}`);
+  await page.waitForFunction(() => window.__nexus?.ready, null, { timeout: 300000 });
+  return { ctx, page };
+}
 
 async function main() {
-  console.log(`[render] season=${season()} fast=${FAST}`);
-  run(process.execPath, [join(ROOT, 'node_modules/vite/bin/vite.js'), 'build', '--config', join(ROOT, 'site/vite.config.ts'), '--logLevel', 'warn']);
+  console.log(`[render] season=${season()} ssaa=${SSAA} fast=${FAST}`);
+  const vite = spawnSync(process.execPath, [join(ROOT, 'node_modules/vite/bin/vite.js'), 'build', '--config', join(ROOT, 'site/vite.config.ts'), '--logLevel', 'warn'], { stdio: 'inherit' });
+  if (vite.status !== 0) throw new Error('vite build failed');
   const server = await serve(DIST);
   const base = `http://127.0.0.1:${server.address().port}/`;
   await mkdir(OUT, { recursive: true });
@@ -74,51 +88,44 @@ async function main() {
   const browser = await chromium.launch(launchOptions());
   try {
     for (const job of JOBS.filter((j) => want(j.key))) {
-      const frames = join(tmpdir(), `nexus-${job.key}-${Date.now()}`);
+      const frames = join(tmpdir(), `nexus-${job.key}`);
+      await rm(frames, { recursive: true, force: true });
       await mkdir(frames, { recursive: true });
-      const page = await browser.newPage({ viewport: { width: job.w, height: job.h } });
-      page.on('pageerror', (e) => console.error(`[${job.key}] ${e.message}`));
-      await page.goto(`${base}?render=${job.mode}&season=${season()}`);
-      await page.waitForFunction(() => window.__nexus?.ready, null, { timeout: 300000 });
+      const { ctx, page } = await openStage(browser, base, job.mode, job.w, job.h);
       const n = Math.round(job.loop * job.fps);
+      const files = [];
       const t0 = Date.now();
       for (let i = 0; i < n; i++) {
         await page.evaluate((t) => window.__nexus.frame(t), (i / n) * job.loop);
-        await page.screenshot({ path: join(frames, `f${String(i).padStart(4, '0')}.png`) });
-        if (i % 30 === 0) console.log(`[${job.key}] frame ${i + 1}/${n} (${((Date.now() - t0) / (i + 1)).toFixed(0)} ms/frame)`);
+        const shot = await page.screenshot({ type: 'png' });
+        const file = join(frames, `f${String(i).padStart(4, '0')}.png`);
+        await sharp(shot).resize(job.w, job.h, { kernel: 'lanczos3' }).png({ compressionLevel: 1 }).toFile(file);
+        files.push(file);
+        if (i % 24 === 0) console.log(`[${job.key}] frame ${i + 1}/${n} (${((Date.now() - t0) / (i + 1)).toFixed(0)} ms/frame)`);
       }
-      // poster from frame 0 at full resolution
+      await ctx.close();
       if (job.key === 'banner') {
-        run(ffmpeg, ['-y', '-loglevel', 'error', '-i', join(frames, 'f0000.png'), '-q:v', '3', join(OUT, 'banner-poster.jpg')]);
-        await copyFile(join(OUT, 'banner-poster.jpg'), join(MEDIA, 'banner-poster.jpg'));
+        for (const dir of [OUT, MEDIA]) await sharp(files[0]).jpeg({ quality: 92, mozjpeg: true, chromaSubsampling: '4:4:4' }).toFile(join(dir, 'banner-poster.jpg'));
       }
-      const input = ['-y', '-loglevel', 'error', '-framerate', String(job.fps), '-i', join(frames, 'f%04d.png')];
-      const webp = join(OUT, `${job.out}.webp`);
-      run(ffmpeg, [...input, '-vf', `scale=${job.webpW}:-2:flags=lanczos`, '-c:v', 'libwebp_anim', '-lossless', '0', '-q:v', String(job.q), '-compression_level', '6', '-preset', 'picture', '-loop', '0', '-an', webp]);
-      console.log(`[${job.key}] ${webp} ${kb(webp)}`);
-      if (job.gifW) {
-        const gif = join(OUT, `${job.out}.gif`);
-        run(ffmpeg, [...input, '-vf', `fps=${job.gifFps},scale=${job.gifW}:-2:flags=lanczos,split[a][b];[a]palettegen=max_colors=192:stats_mode=full[p];[b][p]paletteuse=dither=sierra2_4a`, '-loop', '0', gif]);
-        console.log(`[${job.key}] ${gif} ${kb(gif)}`);
-      }
-      await page.close();
-      await rm(frames, { recursive: true, force: true });
+      const webp = join(OUT, `${job.key}.webp`);
+      await sharp(files, { join: { animated: true } })
+        .webp({ quality: job.q, smartSubsample: true, effort: 6, loop: 0, delay: Array(n).fill(Math.round(1000 / job.fps)) })
+        .toFile(webp);
+      console.log(`[${job.key}] ${job.w}x${job.h} (rendered ${job.w * SSAA}x${job.h * SSAA}) ${n} frames -> ${webp} ${mb(webp)}`);
+      if (!KEEP) await rm(frames, { recursive: true, force: true });
+      else console.log(`[${job.key}] lossless masters kept in ${frames}`);
     }
     if (want('portals')) {
       const data = JSON.parse(await (await fetch(`${base}data/github.json`)).text());
       const names = data.repos.filter((r) => !r.fork).map((r) => r.name);
       if (!names.includes('youbinpark0408-web')) names.push('youbinpark0408-web');
       for (const name of names) {
-        const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
-        await page.goto(`${base}?render=portal-${encodeURIComponent(name)}&season=${season()}`);
-        await page.waitForFunction(() => window.__nexus?.ready, null, { timeout: 300000 });
+        const { ctx, page } = await openStage(browser, base, `portal-${encodeURIComponent(name)}`, 960, 540);
         await page.evaluate(() => window.__nexus.frame(2));
-        const png = join(tmpdir(), `nexus-portal-${name}.png`);
-        await page.screenshot({ path: png });
         const out = join(OUT, `portal-${name}.jpg`);
-        run(ffmpeg, ['-y', '-loglevel', 'error', '-i', png, '-vf', 'scale=640:-2:flags=lanczos', '-q:v', '3', out]);
-        console.log(`[portal] ${out} ${kb(out)}`);
-        await page.close();
+        await writeFile(out, await sharp(await page.screenshot({ type: 'png' })).resize(960, 540, { kernel: 'lanczos3' }).jpeg({ quality: 90, mozjpeg: true, chromaSubsampling: '4:4:4' }).toBuffer());
+        console.log(`[portal] ${out} ${mb(out)}`);
+        await ctx.close();
       }
     }
   } finally {

@@ -75,6 +75,7 @@ export function buildSkyline(quality: 'high' | 'low') {
         const s = block / 2;
         for (const ox of [-1, 1]) for (const oz of [-1, 1]) lots.push([cx + (ox * s) / 2, cz + (oz * s) / 2, s, s]);
       }
+      const tall: { x: number; z: number; h: number; w: number; d: number }[] = [];
       for (const [lx, lz, lw, ld] of lots) {
         if (r() < 0.08) continue; // plaza
         let h = heightAt(lx, lz, r);
@@ -83,12 +84,13 @@ export function buildSkyline(quality: 'high' | 'low') {
         const w = lw - margin * 2;
         const d = ld - margin * 2;
         const roll = r();
-        const shape: Shape = h > 70 ? (roll < 0.45 ? 'box' : roll < 0.65 ? 'cyl' : roll < 0.85 ? 'taper' : 'hex') : roll < 0.7 ? 'box' : roll < 0.85 ? 'hex' : 'cyl';
-        const style = r() < 0.45 ? 0 : r() < 0.6 ? 1 : 2;
+        const shape: Shape = h > 70 ? (roll < 0.36 ? 'box' : roll < 0.52 ? 'cyl' : roll < 0.68 ? 'taper' : roll < 0.84 ? 'twist' : 'hex') : roll < 0.7 ? 'box' : roll < 0.85 ? 'hex' : 'cyl';
+        const sr = r();
+        const style = h < 40 && sr < 0.35 ? 3 : sr < 0.45 ? 0 : sr < 0.72 ? 1 : sr < 0.9 ? 2 : 3;
         const accent = r() < 0.55 ? r() * 0.3 : 0.7 + r() * 0.3;
         const lit = Math.min(0.6, 0.05 + r() * r() * 0.32 + (h > 80 ? 0.06 : 0));
         const seed = r() * 100;
-        const rot = shape === 'box' || shape === 'taper' ? 0 : r() * Math.PI;
+        const rot = shape === 'box' || shape === 'taper' ? 0 : shape === 'twist' ? r() * 0.6 : r() * Math.PI;
         const fp = shape === 'box' ? 1 : 0.95;
         let top = 0;
         if (h > 55 && lw === block) {
@@ -117,6 +119,13 @@ export function buildSkyline(quality: 'high' | 'low') {
             pieces.push({ shape: r() < 0.7 ? 'box' : 'cyl', x: lx + (r() - 0.5) * (w * tw - uw) * 0.8, y: top, z: lz + (r() - 0.5) * (d * tw - ud) * 0.8, w: uw, d: ud, h: 1.2 + r() * 3, rot: 0, seed: seed + 9 + u, lit: 0, style: 1, accent });
           }
         }
+        if (shape === 'box' && h > 70 && r() < 0.35) {
+          const cw = h > 90 && lw === block ? w * 0.55 : w * fp;
+          const ch = 6 + r() * 14;
+          pieces.push({ shape: 'crown', x: lx, y: top, z: lz, w: cw, d: cw * (d / w), h: ch, rot: 0, seed: seed + 5, lit: 0, style: 0, accent });
+          top += ch;
+        }
+        if (h > 60) tall.push({ x: lx, z: lz, h, w, d });
         if (h > 110 && r() < 0.55) {
           const sh = 10 + r() * 28;
           pieces.push({ shape: 'cyl', x: lx, y: top, z: lz, w: 1.4, d: 1.4, h: sh, rot: 0, seed, lit: 0, style: 1, accent });
@@ -124,6 +133,16 @@ export function buildSkyline(quality: 'high' | 'low') {
         } else if (h > 45 && r() < 0.5) {
           beacons.push({ x: lx + w * 0.3, y: top + 0.6, z: lz + d * 0.3, phase: r(), color: r() < 0.7 ? 1 : 2 });
         }
+      }
+      // sky-bridges between neighbouring towers of the same block
+      for (let i = 0; i + 1 < tall.length; i += 2) {
+        const a = tall[i];
+        const b = tall[i + 1];
+        const len = Math.hypot(b.x - a.x, b.z - a.z);
+        if (len < 6 || r() < 0.4) continue;
+        const y = Math.min(a.h, b.h) * (0.45 + r() * 0.25);
+        const ang = Math.atan2(b.z - a.z, b.x - a.x);
+        pieces.push({ shape: 'box', x: (a.x + b.x) / 2, y, z: (a.z + b.z) / 2, w: len, d: 3.2, h: 3.4, rot: -ang, seed: r() * 100, lit: 0.6, style: 0, accent: 0.2 });
       }
     }
   }

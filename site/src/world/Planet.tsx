@@ -41,7 +41,8 @@ const planetFrag = /* glsl */ `
     float lum = dot(tex, vec3(0.299, 0.587, 0.114));
     vec3 graded = mix(tex, uTint * (0.35 + lum * 1.25), uTintAmt);
     float ndl = dot(N, L);
-    float diff = smoothstep(-0.12, 0.55, ndl);
+    float diff = smoothstep(-0.06, 0.42, ndl);
+    diff *= 0.92 + 0.08 * smoothstep(0.42, 1.0, ndl);
     float fres = pow(1.0 - max(dot(N, V), 0.0), 3.0);
     vec3 col = graded * diff * uExposure;
     // scattering on the lit limb + faint night-side airglow
@@ -102,8 +103,10 @@ const ringFrag = /* glsl */ `
     float c = dot(oc, oc) - uRadius * uRadius;
     float h = b * b - c;
     float shadow = (h > 0.0 && b < 0.0) ? 0.08 : 1.0;
-    vec3 col = mix(t.rgb, uTint * (0.4 + dot(t.rgb, vec3(0.33)) * 1.2), 0.55) * shadow * uExposure;
-    gl_FragColor = vec4(col, t.a * 0.9);
+    vec3 V = normalize(cameraPosition - vW);
+    float fwd = pow(max(dot(-V, L), 0.0), 6.0);
+    vec3 col = mix(t.rgb, uTint * (0.35 + dot(t.rgb, vec3(0.33)) * 1.25), 0.4) * shadow * uExposure * (0.85 + fwd * 0.8);
+    gl_FragColor = vec4(col, t.a * 0.92);
     #include <colorspace_fragment>
   }
 `;
@@ -132,8 +135,9 @@ export const Planet = forwardRef<THREE.Group, PlanetProps>(function Planet(
 ) {
   const map = useTexture(BASE + texture);
   map.colorSpace = THREE.SRGBColorSpace;
-  map.anisotropy = 8;
-  const ringMap = useTexture(BASE + '2k_saturn_ring_alpha.png');
+  map.anisotropy = 16;
+  const ringMap = useTexture(BASE + '8k_saturn_ring_alpha.png');
+  ringMap.anisotropy = 16;
   ringMap.colorSpace = THREE.SRGBColorSpace;
 
   const planetU = useMemo(
@@ -192,4 +196,4 @@ export const Planet = forwardRef<THREE.Group, PlanetProps>(function Planet(
   );
 });
 
-useTexture.preload(BASE + '2k_saturn_ring_alpha.png');
+useTexture.preload(BASE + '8k_saturn_ring_alpha.png');

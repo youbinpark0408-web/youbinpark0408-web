@@ -1,6 +1,6 @@
 import { Environment, Lightformer } from '@react-three/drei';
 import { useThree } from '@react-three/fiber';
-import { Bloom, EffectComposer, ToneMapping, Vignette } from '@react-three/postprocessing';
+import { Bloom, EffectComposer, N8AO, ToneMapping, Vignette } from '@react-three/postprocessing';
 import { ToneMappingMode } from 'postprocessing';
 import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
@@ -57,7 +57,13 @@ function useSkyLayout() {
       const [from, to] = s.laps > 0 ? [a, b] : [b, a];
       return { from: from.toArray(), to: to.toArray(), laps: Math.abs(s.laps), offset: s.off, scale: s.scale, variant: s.v, bank: s.bank } as ShipPath;
     });
-    return { planet: planet.toArray() as [number, number, number], moon: moon.toArray() as [number, number, number], sunDir, ships };
+    const fireworks = [
+      [620, 60, 170],
+      [780, 300, 230],
+      [900, 520, 150],
+      [700, 160, 280],
+    ].map(([d, r, u]) => at(d, r, u).toArray() as [number, number, number]);
+    return { planet: planet.toArray() as [number, number, number], moon: moon.toArray() as [number, number, number], sunDir, ships, fireworks };
   }, []);
 }
 
@@ -99,9 +105,9 @@ export function World({ data, quality, night, season, selection, onSelect, label
     <>
       <Atmosphere night={night} />
       <LifeClock dpr={dpr} />
-      <Sky day={night ? 0 : 1} sunDir={sky.sunDir} />
-      <hemisphereLight args={[night ? '#5a5fb0' : '#cfe0ff', night ? '#0a0d1f' : '#3a4060', night ? 0.22 : 1.1]} />
-      <directionalLight position={sun} intensity={night ? 0.45 : 3.2} color={night ? '#a9a6ff' : '#fff3e2'} />
+      <Sky day={night ? 0 : 1} sunDir={sky.sunDir} hi={quality === 'high'} />
+      <hemisphereLight args={[night ? '#5a5fb0' : '#cfe0ff', night ? '#0a0d1f' : '#3a4060', night ? 0.34 : 1.1]} />
+      <directionalLight position={sun} intensity={night ? 1.1 : 3.2} color={night ? '#a9a6ff' : '#fff3e2'} />
       <Environment resolution={256} frames={1}>
         <color attach="background" args={[night ? '#05071a' : '#8fa8d8']} />
         <Lightformer form="rect" intensity={night ? 0.55 : 3} color={night ? '#6c5cff' : '#ffffff'} scale={[40, 6, 1]} position={[0, 12, -30]} />
@@ -111,13 +117,14 @@ export function World({ data, quality, night, season, selection, onSelect, label
       </Environment>
 
       <Planet
-        texture="2k_saturn.jpg"
+        texture="8k_saturn.jpg"
         radius={1450}
+        segments={192}
         position={sky.planet}
         rotation={[0.25, 0.4, -0.18]}
         light={sky.sunDir}
-        tint="#a99cff"
-        tintAmount={0.6}
+        tint="#b3a8ff"
+        tintAmount={0.4}
         atmosphere="#8fd8ff"
         exposure={night ? 0.78 : 1.1}
         ring={{ inner: 1.25, outer: 2.25, tilt: [Math.PI / 2 - 0.32, 0.12, -0.22], tint: '#c7bbff' }}
@@ -137,20 +144,17 @@ export function World({ data, quality, night, season, selection, onSelect, label
       <Station position={STATION_POS} scale={1.3} onClick={onSelect ? (e) => (e.stopPropagation(), onSelect({ kind: 'repo', name: 'youbinpark0408-web' })) : undefined} />
       <Galaxy selected={selection?.kind === 'tech' ? selection.id : null} onSelect={onSelect ? (id) => onSelect({ kind: 'tech', id }) : undefined} labels={labels} />
 
-      {season !== 'none' && <Snow center={[RING.x, 0, RING.z - 120]} radius={quality === 'high' ? 520 : 320} count={quality === 'high' ? 9000 : 3000} />}
-      {season === 'newyear' && (
-        <Fireworks
-          spots={[
-            [-120, 230, -380],
-            [140, 260, -300],
-            [20, 300, -520],
-            [-260, 210, -200],
-          ]}
-        />
+      {season !== 'none' && (
+        <>
+          <Snow center={[RING.x, 0, RING.z - 120]} radius={quality === 'high' ? 520 : 320} count={quality === 'high' ? 9000 : 3000} />
+          <Snow center={[HERO.pos.x - 60, 0, HERO.pos.z - 90]} radius={150} count={quality === 'high' ? 7000 : 2500} top={140} />
+        </>
       )}
+      {season === 'newyear' && <Fireworks spots={sky.fireworks} />}
 
       {bloom && (
         <EffectComposer multisampling={quality === 'high' ? 4 : 0} enableNormalPass={false}>
+          {quality === 'high' ? <N8AO aoRadius={9} distanceFalloff={1.2} intensity={2.2} quality="high" halfRes={false} color="#05061a" /> : <></>}
           <Bloom mipmapBlur intensity={night ? 0.75 : 0.3} luminanceThreshold={0.7} luminanceSmoothing={0.25} radius={0.72} />
           <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
           <Vignette offset={0.28} darkness={0.62} />

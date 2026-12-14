@@ -329,6 +329,9 @@ export function Explorer({ data }: { data: GithubData }) {
         <p>
           {IDENTITY.role} — <em>{IDENTITY.motto}</em>
         </p>
+        <p className="ko" lang="ko">
+          {IDENTITY.ko}
+        </p>
       </header>
 
       <nav className="dock" aria-label="Universe navigation">

@@ -1,3 +1,4 @@
+import { useTexture } from '@react-three/drei';
 import { useThree } from '@react-three/fiber';
 import { useMemo, useRef } from 'react';
 import * as THREE from 'three';
@@ -20,6 +21,7 @@ const frag = /* glsl */ `
   uniform float uPhase;
   uniform float uDay;
   uniform vec3 uSunDir;
+  uniform sampler2D uStars;
   varying vec3 vDir;
 
   float hash(vec3 p){ p = fract(p*0.3183099 + 0.1); p *= 17.0; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
@@ -54,27 +56,33 @@ const frag = /* glsl */ `
     vec3 lav = vec3(0.42, 0.30, 0.95);
     vec3 cyan = vec3(0.20, 0.62, 1.0);
     vec3 nebCol = mix(lav, cyan, smoothstep(0.45, 0.8, fbm(q * 3.1 + 7.0)));
-    col += nebCol * neb * 0.42;
-    col += lav * pow(neb, 3.0) * 0.35;
+    col += nebCol * neb * 0.30;
+    col += lav * pow(neb, 3.0) * 0.25;
     // dark dust lanes
     col *= 1.0 - 0.45 * smoothstep(0.55, 0.8, fbm(q * 4.0 + 11.0)) * band;
 
-    // stars (3 layers)
-    float stars = 0.0;
-    for (int i = 0; i < 3; i++) {
-      float scale = 220.0 + float(i) * 260.0;
+    // real Milky Way panorama (Solar System Scope, CC BY 4.0). textureGrad with
+    // wrapped derivatives avoids the mip seam at the equirectangular wrap.
+    vec2 suv = vec2(atan(d.z, d.x) / 6.2831853 + 0.5, asin(clamp(d.y, -1.0, 1.0)) / 3.14159265 + 0.5);
+    vec2 sdx = dFdx(suv); vec2 sdy = dFdy(suv);
+    sdx.x -= floor(sdx.x + 0.5); sdy.x -= floor(sdy.x + 0.5);
+    vec3 mw = textureGrad(uStars, suv, sdx, sdy).rgb;
+    float mwl = dot(mw, vec3(0.299, 0.587, 0.114));
+    vec3 mwGraded = mix(vec3(0.55, 0.6, 1.0), vec3(0.85, 0.75, 1.0), smoothstep(0.1, 0.6, mwl)) * mwl;
+    col += mwGraded * 1.35 * smoothstep(-0.02, 0.15, h);
+    // a sparse layer of bright twinkling stars on top (whole cycles per loop)
+    float tfw = fwidth(d.x * 260.0) + fwidth(d.y * 260.0);
+    {
+      float scale = 260.0;
       vec3 c = floor(d * scale);
-      float r = hash(c + float(i) * 13.1);
-      float thr = 0.9965 - float(i) * 0.0006;
-      if (r > thr) {
+      float r = hash(c);
+      if (r > 0.9985) {
         vec3 f = fract(d * scale) - 0.5;
-        float m = smoothstep(0.32, 0.0, length(f));
-        float tw = 0.65 + 0.35 * sin(6.2831853 * (floor(r * 4.0 + 1.0) * uPhase + r * 37.0));
-        stars += m * tw * (r - thr) / (1.0 - thr) * (1.4 - float(i) * 0.35);
+        float m = smoothstep(0.22 + tfw, 0.0, length(f));
+        float tw = 0.6 + 0.4 * sin(6.2831853 * (floor(r * 4.0 + 1.0) * uPhase + r * 37.0));
+        col += vec3(0.85, 0.88, 1.0) * m * tw * 1.4 * smoothstep(0.0, 0.12, h);
       }
     }
-    vec3 starCol = mix(vec3(0.75, 0.82, 1.0), vec3(0.85, 0.78, 1.0), hash(floor(d * 300.0)));
-    col += starCol * stars * smoothstep(-0.02, 0.12, h) * 1.6;
 
     // sun glow
     float sd = max(dot(d, normalize(uSunDir)), 0.0);
@@ -93,13 +101,17 @@ const frag = /* glsl */ `
   }
 `;
 
-export function Sky({ day = 0, sunDir }: { day?: number; sunDir: THREE.Vector3 }) {
+export function Sky({ day = 0, sunDir, hi = true }: { day?: number; sunDir: THREE.Vector3; hi?: boolean }) {
+  const stars = useTexture(import.meta.env.BASE_URL + `textures/${hi ? '8k' : '2k'}_stars_milky_way.jpg`);
+  stars.colorSpace = THREE.SRGBColorSpace;
+  stars.anisotropy = 8;
+  stars.wrapS = THREE.RepeatWrapping;
   const ref = useRef<THREE.Mesh>(null!);
   const camera = useThree((s) => s.camera);
   const uniforms = useMemo(
-    () => ({ uPhase: { value: 0 }, uDay: { value: day }, uSunDir: { value: sunDir.clone() } }),
+    () => ({ uPhase: { value: 0 }, uDay: { value: day }, uSunDir: { value: sunDir.clone() }, uStars: { value: stars } }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [],
+    [stars],
   );
   useNexusFrame((t) => {
     uniforms.uPhase.value = (t / LOOP) % 1;

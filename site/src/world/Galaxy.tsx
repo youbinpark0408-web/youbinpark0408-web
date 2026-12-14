@@ -127,7 +127,7 @@ export function Galaxy({ selected, onSelect, labels = true }: { selected?: strin
         ))}
       </group>
       {labels && (
-        <Html position={[0, -27, 0]} center zIndexRange={[20, 0]} style={{ pointerEvents: 'none' }}>
+        <Html position={[0, 30, 0]} center zIndexRange={[20, 0]} style={{ pointerEvents: 'none' }}>
           <div className="planet-label core-label">youbinpark0408-web</div>
         </Html>
       )}
