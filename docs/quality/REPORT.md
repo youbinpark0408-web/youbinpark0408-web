@@ -86,4 +86,8 @@ At 2× supersampling a frame has about 3× as many pixels as before (3840 × 134
 - **Galaxy removed from the README:** it duplicated the Tech Stack section, so it now lives only on the Pages site. It is rendered only on explicit request. README animation weight drops from 12.66 MB (3 loops) to about 8 MB (2 loops).
 - **Playwright browser cache**, and the browser/system-deps install is skipped entirely when no job is stale.
 - **Measured per-frame cost of a 3200 × 1600 frame on SwiftShader** (forced locally with `NEXUS_GL=swiftshader`): 13.8 s with the full chain (N8AO + 4× MSAA), **5.5 s in `lite` mode**. The first CI run with the full chain hit Playwright's 30 s screenshot timeout. It failed safely: nothing was committed and the previous assets stayed live. README renders now use `lite` everywhere. The difference from the full chain is 41.2 dB (visually identical, mostly faint contact AO at tower bases) and 2× supersampling already anti-aliases. The per-frame timeout is 300 s.
+- **Measured on GitHub Actions after the change:**
+  - Forced metropolis render: **23.2 min** for 144 frames at 3200 × 1600, ~9 s/frame. Browser and deps install took 0.2 min, thanks to the cache.
+  - Key check when nothing is stale: **15 s**, and the render steps are skipped.
+  - Estimated banner re-render: about 25 min. It only runs on scene changes.
 - **Failure safety:** frames render to a temp dir. The committed WebP is replaced only after a job finishes, and the workflow commits only on success, so a failed or timed-out run leaves the last good assets in place.
