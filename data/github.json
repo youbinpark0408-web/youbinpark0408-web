@@ -1,7 +1,7 @@
 {
   "user": "youbinpark0408-web",
-  "generatedAt": "2026-12-14T07:42:08.866Z",
-  "source": "public-rest",
+  "generatedAt": "2026-12-14T08:18:30.935Z",
+  "source": "graphql",
   "profile": {
     "login": "youbinpark0408-web",
     "name": null,
@@ -9,10 +9,16 @@
     "createdAt": "2025-08-30T01:30:34Z",
     "followers": 2,
     "following": 2,
-    "publicRepos": 1
+    "publicRepos": 2
   },
   "totals": {
-    "contributions": 5
+    "contributions": 8,
+    "commits": 6,
+    "issues": 0,
+    "pullRequests": 0,
+    "reviews": 0,
+    "repositoriesCreated": 2,
+    "privateContributions": 0
   },
   "days": [
     {
@@ -1842,16 +1848,38 @@
     },
     {
       "date": "2026-12-14",
-      "count": 0,
-      "level": 0
+      "count": 3,
+      "level": 4
     }
   ],
   "repos": [
     {
+      "name": "youbinpark0408-web",
+      "description": "NEXUS 2077 ? a cinematic 3D developer universe generated from real GitHub data",
+      "url": "https://github.com/youbinpark0408-web/youbinpark0408-web",
+      "homepage": "https://youbinpark0408-web.github.io/youbinpark0408-web/",
+      "fork": false,
+      "archived": false,
+      "stars": 0,
+      "forks": 0,
+      "createdAt": "2026-12-14T08:17:36Z",
+      "pushedAt": "2026-12-14T08:17:43Z",
+      "sizeKb": 0,
+      "primaryLanguage": "TypeScript",
+      "topics": [],
+      "languages": {
+        "TypeScript": 104113,
+        "JavaScript": 39082,
+        "CSS": 11520,
+        "HTML": 1350
+      },
+      "commits": 2
+    },
+    {
       "name": "guidepage",
       "description": null,
       "url": "https://github.com/youbinpark0408-web/guidepage",
-      "homepage": "https://youbinpark0408-web.github.io/guidepage/",
+      "homepage": null,
       "fork": false,
       "archived": false,
       "stars": 0,
@@ -1871,11 +1899,11 @@
   ],
   "derived": {
     "streak": {
-      "current": 0,
+      "current": 1,
       "longest": 1,
       "longestEnd": "2026-05-04"
     },
-    "activeDays": 1,
+    "activeDays": 2,
     "busiestDay": {
       "date": "2026-05-04",
       "count": 5
@@ -1885,18 +1913,23 @@
     "languages": [
       {
         "name": "JavaScript",
-        "bytes": 81997,
-        "share": 0.629347066905111
+        "bytes": 121079,
+        "share": 0.4228297841133702
+      },
+      {
+        "name": "TypeScript",
+        "bytes": 104113,
+        "share": 0.36358144115325786
       },
       {
         "name": "CSS",
-        "bytes": 47932,
-        "share": 0.3678898448832979
+        "bytes": 59452,
+        "share": 0.20761714521187064
       },
       {
         "name": "HTML",
-        "bytes": 360,
-        "share": 0.002763088211591155
+        "bytes": 1710,
+        "share": 0.005971629521501359
       }
     ],
     "months": [
@@ -1950,7 +1983,7 @@
       },
       {
         "month": "2026-12",
-        "count": 0
+        "count": 3
       }
     ],
     "stars": 0,

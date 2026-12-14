@@ -15,7 +15,7 @@
 
 <a href="https://youbinpark0408-web.github.io/youbinpark0408-web/?view=district"><img src="assets/metropolis.webp" width="100%" alt="A circular plaza of 366 day-lots; days with contributions rise as lit towers around a landmark for each public repository."></a>
 
-<sub>Every lot in the ring is one real day from Dec 14, 2025 to Dec 14, 2026. Towers rise and light up with that day's contributions (<b>5</b> in total over <b>1</b> active day). At the centre, each public repository is a landmark whose stacked sections follow its real language mix and whose height grows with its commit count. The surrounding skyline is scenery.</sub>
+<sub>Every lot in the ring is one real day from Dec 14, 2025 to Dec 14, 2026. Towers rise and light up with that day's contributions (<b>8</b> in total over <b>2</b> active days). At the centre, each public repository is a landmark whose stacked sections follow its real language mix and whose height grows with its commit count. The surrounding skyline is scenery.</sub>
 
 ### Technology Galaxy
 
@@ -23,12 +23,12 @@
 
 | Planet | Public evidence |
 | --- | --- |
-| React | guidepage |
-| TypeScript | this universe |
-| JavaScript | 62.9% of public code |
+| React | youbinpark0408-web, guidepage |
+| TypeScript | 36.4% of public code |
+| JavaScript | 42.3% of public code |
 | Frontend Architecture | Recoil atoms + IndexedDB effects (Guidepage) |
 | Docker | focus area |
-| Git | 10 commits across 1 public repository |
+| Git | 12 commits across 2 public repositories |
 | AI Engineering | focus area |
 
 ### Developer Telemetry
@@ -36,28 +36,28 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/telemetry-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="assets/telemetry-light.svg">
-  <img src="assets/telemetry-dark.svg" width="100%" alt="Developer telemetry: 5 contributions in the last year, 1 active day, 1 public repository.">
+  <img src="assets/telemetry-dark.svg" width="100%" alt="Developer telemetry: 8 contributions in the last year, 2 active days, 2 public repositories.">
 </picture>
 
 ### Project Portal
 
 <table>
 <tr>
+<td width="320"><img src="assets/portal-youbinpark0408-web.jpg" width="300" alt="NEXUS 2077 rendered as a orbital station above the city"></td>
+<td>
+<b>NEXUS 2077</b> <sub>· Orbital station above the city</sub><br>
+This profile: a real-time 3D city and technology galaxy generated from public GitHub data, with cinematic renders refreshed by GitHub Actions.<br>
+<sub><code>React</code> <code>TypeScript</code> <code>Three.js</code> <code>R3F</code> <code>GLSL</code> <code>Playwright</code> <code>FFmpeg</code> <code>Actions</code></sub><br><sub>2 commits · updated Dec 14, 2026</sub><br>
+<a href="https://github.com/youbinpark0408-web/youbinpark0408-web">Repository</a> · <a href="https://youbinpark0408-web.github.io/youbinpark0408-web/">Live</a>
+</td>
+</tr>
+<tr>
 <td width="320"><img src="assets/portal-guidepage.jpg" width="300" alt="Guidepage rendered as a landmark tower in the repository quarter"></td>
 <td>
 <b>Guidepage</b> <sub>· Landmark tower in the Repository Quarter</sub><br>
 Excel-driven guide review workspace — import a guide sheet, review it as a table, attach opinions per item, undo/redo, version history, IndexedDB persistence and Excel export.<br>
 <sub><code>React 18</code> <code>Recoil</code> <code>SheetJS</code> <code>IndexedDB</code> <code>Vite</code></sub><br><sub>10 commits · updated May 5, 2026</sub><br>
-<a href="https://github.com/youbinpark0408-web/guidepage">Repository</a> · <a href="https://youbinpark0408-web.github.io/guidepage/">Live</a>
-</td>
-</tr>
-<tr>
-<td width="320"><img src="assets/portal-youbinpark0408-web.jpg" width="300" alt="NEXUS 2077 rendered as a orbital station above the city"></td>
-<td>
-<b>NEXUS 2077</b> <sub>· Orbital station above the city</sub><br>
-This profile: a real-time 3D city and technology galaxy generated from public GitHub data, with cinematic renders refreshed by GitHub Actions.<br>
-<sub><code>React</code> <code>TypeScript</code> <code>Three.js</code> <code>R3F</code> <code>GLSL</code> <code>Playwright</code> <code>FFmpeg</code> <code>Actions</code></sub><br>
-<a href="https://github.com/youbinpark0408-web/youbinpark0408-web">Repository</a> · <a href="https://youbinpark0408-web.github.io/youbinpark0408-web/">Live</a>
+<a href="https://github.com/youbinpark0408-web/guidepage">Repository</a>
 </td>
 </tr>
 </table>
