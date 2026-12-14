@@ -63,8 +63,8 @@ function Rig({ mode, data }: { mode: string; data: GithubData }) {
       camera.fov = 38;
     } else if (mode === 'metropolis') {
       const a = 0.9;
-      camera.position.set(RING.x + Math.cos(a) * 205, 118, RING.z + Math.sin(a) * 205);
-      camera.lookAt(RING.x, 22, RING.z);
+      camera.position.set(RING.x + Math.cos(a) * 230, 205, RING.z + Math.sin(a) * 230);
+      camera.lookAt(RING.x - Math.cos(a) * 20, 10, RING.z - Math.sin(a) * 20);
       camera.fov = 42;
     } else if (mode === 'galaxy') {
       const g = new THREE.Vector3(...GALAXY_POS);
@@ -124,7 +124,6 @@ function MetropolisLabels({ data }: { data: GithubData }) {
 export function RenderStage({ mode, data }: { mode: string; data: GithubData }) {
   const loop = RENDER_LOOPS[mode] ?? 12;
   const season = currentSeason();
-  const d = data.derived;
   return (
     <div className={`render-stage render-${mode.split('-')[0]}`}>
       <Canvas
@@ -147,25 +146,6 @@ export function RenderStage({ mode, data }: { mode: string; data: GithubData }) 
           <h1>{IDENTITY.login}</h1>
           <div className="role">{IDENTITY.role}</div>
           <p>{IDENTITY.motto}</p>
-        </div>
-      )}
-      {mode === 'metropolis' && (
-        <div className="stage-legend">
-          <div className="eyebrow">LIVING CONTRIBUTION METROPOLIS</div>
-          <div className="legend-row">
-            <span>
-              <b>{data.days.length}</b> days mapped
-            </span>
-            <span>
-              <b>{data.totals.contributions}</b> contributions
-            </span>
-            <span>
-              <b>{d.activeDays}</b> active {d.activeDays === 1 ? 'day' : 'days'}
-            </span>
-          </div>
-          <div className="legend-note">
-            Each lot is one day ({fmtDate(d.firstDay!)} – {fmtDate(d.lastDay!)}). Towers rise and light up with real activity.
-          </div>
         </div>
       )}
       {mode === 'galaxy' && (

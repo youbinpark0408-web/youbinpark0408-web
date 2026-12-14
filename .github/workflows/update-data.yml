@@ -1,7 +1,7 @@
 name: Update data
 
 # Daily, cheap: refresh GitHub data, telemetry cards and README.
-# Heavy 3D renders and the Pages deploy are dispatched only when data changed.
+# Heavy 3D renders are dispatched only when their content key is stale.
 on:
   schedule:
     - cron: '17 3 * * *'
@@ -27,24 +27,25 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
 
-      - name: Snapshot previous calendar
-        run: node -e "const d=require('./data/github.json');console.log(JSON.stringify({days:d.days,repos:d.repos.map(r=>[r.name,r.commits,r.languages])}))" > /tmp/before.json
-
       - name: Fetch GitHub data (keeps last good data on failure)
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: node scripts/fetch-data.mjs
 
-      - name: Telemetry cards + README
+      - name: Telemetry cards, seasonal divider + README
         run: |
           node scripts/render-cards.mjs
+          node scripts/render-badges.mjs
           node scripts/build-readme.mjs
 
-      - name: Detect city-shaping changes
+      # Only active days / repos that move the city's pixels make a render stale;
+      # the calendar window sliding by a day does not.
+      - name: Which renders are stale?
         id: diff
         run: |
-          node -e "const d=require('./data/github.json');console.log(JSON.stringify({days:d.days,repos:d.repos.map(r=>[r.name,r.commits,r.languages])}))" > /tmp/after.json
-          if cmp -s /tmp/before.json /tmp/after.json; then echo "city=false" >> "$GITHUB_OUTPUT"; else echo "city=true" >> "$GITHUB_OUTPUT"; fi
+          jobs=$(node scripts/render-keys.mjs metropolis portals)
+          echo "jobs=$jobs" >> "$GITHUB_OUTPUT"
+          echo "stale renders: ${jobs:-none}"
 
       - name: Commit
         id: commit
@@ -59,14 +60,14 @@ jobs:
           echo "changed=true" >> "$GITHUB_OUTPUT"
 
       # Pushes made with GITHUB_TOKEN do not trigger workflows; dispatch explicitly.
-      - name: Re-render city loops
-        if: steps.diff.outputs.city == 'true'
+      - name: Re-render stale city loops
+        if: steps.diff.outputs.jobs != ''
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh workflow run render.yml -f only="metropolis portals"
+        run: gh workflow run render.yml -f only="${{ steps.diff.outputs.jobs }}"
 
       - name: Deploy Pages
-        if: steps.commit.outputs.changed == 'true' && steps.diff.outputs.city != 'true'
+        if: steps.commit.outputs.changed == 'true' && steps.diff.outputs.jobs == ''
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run pages.yml

@@ -1,0 +1,116 @@
+{
+  "frontend": [
+    {
+      "id": "javascript",
+      "label": "JavaScript"
+    },
+    {
+      "id": "typescript",
+      "label": "TypeScript"
+    },
+    {
+      "id": "react",
+      "label": "React"
+    },
+    {
+      "id": "html5",
+      "label": "HTML5"
+    },
+    {
+      "id": "css3",
+      "label": "CSS3"
+    },
+    {
+      "id": "recoil",
+      "label": "Recoil"
+    }
+  ],
+  "infra": [
+    {
+      "id": "docker",
+      "label": "Docker"
+    },
+    {
+      "id": "nginx",
+      "label": "Nginx"
+    },
+    {
+      "id": "git",
+      "label": "Git"
+    },
+    {
+      "id": "github",
+      "label": "GitHub"
+    },
+    {
+      "id": "gitlab",
+      "label": "GitLab"
+    },
+    {
+      "id": "figma",
+      "label": "Figma"
+    }
+  ],
+  "ai": [
+    {
+      "id": "claude-code",
+      "label": "Claude Code"
+    },
+    {
+      "id": "openai-codex",
+      "label": "OpenAI Codex"
+    },
+    {
+      "id": "mcp",
+      "label": "MCP"
+    },
+    {
+      "id": "ai-agents",
+      "label": "AI Agents"
+    },
+    {
+      "id": "rag",
+      "label": "RAG"
+    },
+    {
+      "id": "skills",
+      "label": "Skills"
+    },
+    {
+      "id": "hooks",
+      "label": "Hooks"
+    },
+    {
+      "id": "harness-engineering",
+      "label": "Harness Engineering"
+    }
+  ],
+  "testing": [
+    {
+      "id": "playwright",
+      "label": "Playwright"
+    },
+    {
+      "id": "sentry",
+      "label": "Sentry"
+    },
+    {
+      "id": "chrome-devtools",
+      "label": "Chrome DevTools"
+    }
+  ],
+  "creative": [
+    {
+      "id": "three-js",
+      "label": "Three.js"
+    },
+    {
+      "id": "react-three-fiber",
+      "label": "React Three Fiber"
+    },
+    {
+      "id": "glsl",
+      "label": "GLSL"
+    }
+  ]
+}

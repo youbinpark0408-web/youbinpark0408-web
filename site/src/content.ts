@@ -2,14 +2,14 @@
  * Curated, verified content. Everything here was checked against the public
  * repositories' source code; numbers always come from data/github.json.
  */
-import { siDocker, siGit, siJavascript, siKubernetes, siReact, siTypescript } from 'simple-icons';
+import { siDocker, siGit, siJavascript, siReact, siTypescript } from 'simple-icons';
 import type { GithubData } from './data';
 
 export const IDENTITY = {
   login: 'youbinpark0408-web',
   role: 'Frontend Engineer & Builder',
   motto: 'Building the future, one commit at a time.',
-  ko: '프론트엔드 개발자 · React · TypeScript · Docker · Kubernetes · RAG',
+  ko: '새로운 기술을 탐구하고, 아이디어를 실제 서비스로 만드는 것을 좋아합니다.',
   github: 'https://github.com/youbinpark0408-web',
 };
 
@@ -76,8 +76,7 @@ export const TECH: TechPlanet[] = [
   { id: 'architecture', label: 'Frontend Architecture', iconPath: GLYPH_ARCH, color: '#b9a8ff', texture: '2k_moon.jpg', size: 11, orbit: 124, laps: 2, phase: 0.8, tilt: -0.1, ring: true, blurb: 'State design, module boundaries and build tooling for maintainable apps.' },
   { id: 'docker', label: 'Docker', iconPath: siDocker.path, color: '#6fc3ff', texture: '2k_neptune.jpg', size: 8, orbit: 150, laps: 1, phase: 0.15, tilt: 0.06, blurb: 'Containerised, reproducible environments.' },
   { id: 'git', label: 'Git', iconPath: siGit.path, color: '#ffb59a', texture: '2k_mars.jpg', size: 7, orbit: 175, laps: 1, phase: 0.62, tilt: -0.04, blurb: 'Version control and collaboration on GitHub.' },
-  { id: 'kubernetes', label: 'Kubernetes', iconPath: siKubernetes.path, color: '#8fb0ff', texture: '2k_neptune.jpg', size: 9, orbit: 232, laps: 1, phase: 0.9, tilt: -0.07, blurb: 'Container orchestration — deploying and scaling services declaratively.' },
-  { id: 'rag', label: 'RAG', iconPath: GLYPH_RAG, color: '#9ff0e0', texture: '2k_moon.jpg', size: 8, orbit: 258, laps: 1, phase: 0.12, tilt: 0.05, blurb: 'Retrieval-augmented generation: grounding LLM answers in your own documents.' },
+  { id: 'rag', label: 'RAG', iconPath: GLYPH_RAG, color: '#9ff0e0', texture: '2k_moon.jpg', size: 8, orbit: 232, laps: 1, phase: 0.85, tilt: 0.05, blurb: 'Retrieval-augmented generation: grounding LLM answers in your own documents.' },
   { id: 'ai', label: 'AI Engineering', iconPath: GLYPH_AI, color: '#d6b8ff', texture: '2k_jupiter.jpg', size: 13, orbit: 205, laps: 1, phase: 0.3, tilt: 0.09, ring: true, blurb: 'Building with LLMs and AI-assisted development workflows.' },
 ];
 

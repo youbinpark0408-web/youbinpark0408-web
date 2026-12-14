@@ -26,6 +26,7 @@ import { tmpdir } from 'node:os';
 import sharp from 'sharp';
 import { chromium } from 'playwright';
 import { launchOptions } from './browser.mjs';
+import { renderKeys, renderSeason as season, saveKey, storedKeys } from './render-keys.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = join(ROOT, 'dist');
@@ -35,17 +36,16 @@ const args = process.argv.slice(2);
 const FAST = args.includes('--fast');
 const KEEP = args.includes('--keep');
 const wanted = args.filter((a) => !a.startsWith('--'));
-const want = (k) => !wanted.length || wanted.includes(k);
+// galaxy is site-only now (not in the README): rendered only when asked for by name
+const DEFAULT = ['banner', 'metropolis', 'portals'];
+const want = (k) => (wanted.length ? wanted : DEFAULT).includes(k);
 const SSAA = Number(process.env.NEXUS_SSAA || 2);
+// --force renders even when the content key says the committed asset is current
+const FORCE = args.includes('--force');
+const KEYS = renderKeys();
+const OLD = storedKeys();
+const fresh = (k) => !FORCE && KEYS[k] === OLD[k];
 
-function season(now = new Date()) {
-  if (process.env.NEXUS_SEASON) return process.env.NEXUS_SEASON;
-  const m = now.getUTCMonth();
-  const d = now.getUTCDate();
-  if (m === 11 && d >= 15) return 'winter';
-  if (m === 0 && d <= 7) return 'newyear';
-  return 'none';
-}
 
 // w/h are output pixels; frames are rendered at w*SSAA × h*SSAA.
 const JOBS = [
@@ -88,6 +88,10 @@ async function main() {
   const browser = await chromium.launch(launchOptions());
   try {
     for (const job of JOBS.filter((j) => want(j.key))) {
+      if (fresh(job.key)) {
+        console.log(`[${job.key}] up to date (key ${KEYS[job.key]}), skipped`);
+        continue;
+      }
       const frames = join(tmpdir(), `nexus-${job.key}`);
       await rm(frames, { recursive: true, force: true });
       await mkdir(frames, { recursive: true });
@@ -95,6 +99,7 @@ async function main() {
       const n = Math.round(job.loop * job.fps);
       const files = [];
       const t0 = Date.now();
+      const tJob = Date.now();
       for (let i = 0; i < n; i++) {
         await page.evaluate((t) => window.__nexus.frame(t), (i / n) * job.loop);
         const shot = await page.screenshot({ type: 'png' });
@@ -111,11 +116,13 @@ async function main() {
       await sharp(files, { join: { animated: true } })
         .webp({ quality: job.q, smartSubsample: true, effort: 6, loop: 0, delay: Array(n).fill(Math.round(1000 / job.fps)) })
         .toFile(webp);
-      console.log(`[${job.key}] ${job.w}x${job.h} (rendered ${job.w * SSAA}x${job.h * SSAA}) ${n} frames -> ${webp} ${mb(webp)}`);
+      console.log(`[${job.key}] ${job.w}x${job.h} (rendered ${job.w * SSAA}x${job.h * SSAA}) ${n} frames -> ${webp} ${mb(webp)} in ${((Date.now() - tJob) / 60000).toFixed(1)} min`);
+      await saveKey(job.key, KEYS[job.key]);
       if (!KEEP) await rm(frames, { recursive: true, force: true });
       else console.log(`[${job.key}] lossless masters kept in ${frames}`);
     }
-    if (want('portals')) {
+    if (want('portals') && fresh('portals')) console.log(`[portals] up to date (key ${KEYS.portals}), skipped`);
+    else if (want('portals')) {
       const data = JSON.parse(await (await fetch(`${base}data/github.json`)).text());
       const names = data.repos.filter((r) => !r.fork).map((r) => r.name);
       if (!names.includes('youbinpark0408-web')) names.push('youbinpark0408-web');
@@ -127,6 +134,7 @@ async function main() {
         console.log(`[portal] ${out} ${mb(out)}`);
         await ctx.close();
       }
+      await saveKey('portals', KEYS.portals);
     }
   } finally {
     await browser.close();

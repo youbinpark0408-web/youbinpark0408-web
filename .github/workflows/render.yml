@@ -1,25 +1,29 @@
 name: Render cinematics
 
-# Expensive WebGL renders (Playwright + FFmpeg). Runs only when the scene
-# changes, on demand, when city data changes, and on seasonal events.
+# Expensive WebGL renders (2x supersampled, SwiftShader on CI). Every job is gated by a
+# content key (scripts/render-keys.mjs): it re-renders only when scene code, textures or
+# city-shaping data actually changed. No seasonal schedule: snow and fireworks run live
+# on the Pages site by date, and the README only swaps its (free) SVG divider.
 on:
   workflow_dispatch:
     inputs:
       only:
-        description: 'Subset to render (space separated: banner metropolis galaxy portals). Empty = all.'
+        description: 'Jobs (space separated: banner metropolis portals galaxy). Empty = banner metropolis portals.'
         required: false
         default: ''
+      force:
+        description: 'Render even if the content key says the asset is current'
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths:
       - 'site/src/world/**'
       - 'site/src/RenderStage.tsx'
+      - 'site/src/content.ts'
+      - 'site/src/styles.css'
       - 'site/public/textures/**'
       - 'scripts/render-assets.mjs'
-  schedule:
-    - cron: '0 1 15 12 *' # winter: snow from Dec 15
-    - cron: '0 1 1 1 *' # new year: fireworks Jan 1–7
-    - cron: '0 1 8 1 *' # back to the regular sky
 
 permissions:
   contents: write
@@ -31,11 +35,9 @@ concurrency:
 
 jobs:
   render:
-    # Commits that already carry fresh local GPU renders say so and skip the CPU re-render.
-    if: ${{ github.event_name != 'push' || !contains(github.event.head_commit.message, '[assets rendered]') }}
     runs-on: ubuntu-latest
-    # 2x supersampled frames on SwiftShader (CPU) are slow; seasonal/full renders need headroom.
-    timeout-minutes: 240
+    # Measured: see docs/quality/REPORT.md (CI render cost). Full banner+metropolis on CPU.
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -43,18 +45,38 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
+
+      - name: Anything to render?
+        id: stale
+        run: |
+          if [ "${{ github.event.inputs.force }}" = "true" ]; then jobs="${{ github.event.inputs.only }}"; jobs="${jobs:-banner metropolis portals}";
+          else jobs=$(node scripts/render-keys.mjs ${{ github.event.inputs.only }}); fi
+          echo "jobs=$jobs" >> "$GITHUB_OUTPUT"
+          echo "stale jobs: ${jobs:-none}"
+
+      - name: Cache Playwright browser
+        if: steps.stale.outputs.jobs != ''
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - name: Install Chromium + system deps
+        if: steps.stale.outputs.jobs != ''
+        run: npx playwright install --with-deps chromium
 
       - name: Render (software WebGL via SwiftShader)
+        if: steps.stale.outputs.jobs != ''
         env:
           CI: 'true'
-        run: node scripts/render-assets.mjs ${{ github.event.inputs.only }}
+        run: node scripts/render-assets.mjs ${{ steps.stale.outputs.jobs }} --force
 
       - name: Rebuild README
+        if: steps.stale.outputs.jobs != ''
         run: node scripts/build-readme.mjs
 
       - name: Commit renders
         id: commit
+        if: steps.stale.outputs.jobs != ''
         run: |
           git config user.name "nexus-2077-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
