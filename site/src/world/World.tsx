@@ -90,9 +90,11 @@ export interface WorldProps {
   labels?: boolean;
   dpr: number;
   bloom?: boolean;
+  /** skip AO + MSAA (used for supersampled CPU renders, where SSAA already anti-aliases) */
+  lite?: boolean;
 }
 
-export function World({ data, quality, night, season, selection, onSelect, labels = false, dpr, bloom = true }: WorldProps) {
+export function World({ data, quality, night, season, selection, onSelect, labels = false, dpr, bloom = true, lite = false }: WorldProps) {
   const sky = useSkyLayout();
   const skyline = useMemo(() => buildSkyline(quality), [quality]);
   const district = useMemo(() => buildDistrict(data), [data]);
@@ -153,8 +155,8 @@ export function World({ data, quality, night, season, selection, onSelect, label
       {season === 'newyear' && <Fireworks spots={sky.fireworks} />}
 
       {bloom && (
-        <EffectComposer multisampling={quality === 'high' ? 4 : 0} enableNormalPass={false}>
-          {quality === 'high' ? <N8AO aoRadius={9} distanceFalloff={1.2} intensity={2.2} quality="high" halfRes={false} color="#05061a" /> : <></>}
+        <EffectComposer multisampling={quality === 'high' && !lite ? 4 : 0} enableNormalPass={false}>
+          {quality === 'high' && !lite ? <N8AO aoRadius={9} distanceFalloff={1.2} intensity={2.2} quality="high" halfRes={false} color="#05061a" /> : <></>}
           <Bloom mipmapBlur intensity={night ? 0.75 : 0.3} luminanceThreshold={0.7} luminanceSmoothing={0.25} radius={0.72} />
           <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
           <Vignette offset={0.28} darkness={0.62} />

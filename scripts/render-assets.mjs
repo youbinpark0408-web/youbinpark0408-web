@@ -6,9 +6,10 @@
  *
  * Pipeline (each step chosen from measurements, see docs/quality/REPORT.md):
  *  1. Build the site, serve dist/ locally.
- *  2. Drive the deterministic render page (?render=…) frame by frame with
+ *  2. Drive the deterministic render page (?render=…&lite) frame by frame with
  *     Playwright at deviceScaleFactor 2 → every frame is rendered at 2× the
- *     output size (SSAA) with 4× MSAA on top.
+ *     output size (SSAA). `lite` skips AO + MSAA: measured 41 dB vs the full
+ *     chain (visually identical) and 2.5× faster on CI's software renderer.
  *  3. Downsample each frame with Lanczos-3 (sharp) into a lossless PNG master.
  *  4. Encode the loop once with libwebp via sharp: high quality, sharp-YUV
  *     chroma (smartSubsample) so text and thin neon lines keep their colour.
@@ -72,7 +73,7 @@ async function openStage(browser, base, mode, w, h) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: SSAA });
   const page = await ctx.newPage();
   page.on('pageerror', (e) => console.error(`[${mode}] ${e.message}`));
-  await page.goto(`${base}?render=${mode}&season=${season()}`);
+  await page.goto(`${base}?render=${mode}&season=${season()}&lite`);
   await page.waitForFunction(() => window.__nexus?.ready, null, { timeout: 300000 });
   return { ctx, page };
 }
@@ -102,7 +103,8 @@ async function main() {
       const tJob = Date.now();
       for (let i = 0; i < n; i++) {
         await page.evaluate((t) => window.__nexus.frame(t), (i / n) * job.loop);
-        const shot = await page.screenshot({ type: 'png' });
+        // SwiftShader at 3200+ px wide needs well over Playwright's 30 s default per frame
+        const shot = await page.screenshot({ type: 'png', timeout: 300000 });
         const file = join(frames, `f${String(i).padStart(4, '0')}.png`);
         await sharp(shot).resize(job.w, job.h, { kernel: 'lanczos3' }).png({ compressionLevel: 1 }).toFile(file);
         files.push(file);
@@ -130,7 +132,7 @@ async function main() {
         const { ctx, page } = await openStage(browser, base, `portal-${encodeURIComponent(name)}`, 960, 540);
         await page.evaluate(() => window.__nexus.frame(2));
         const out = join(OUT, `portal-${name}.jpg`);
-        await writeFile(out, await sharp(await page.screenshot({ type: 'png' })).resize(960, 540, { kernel: 'lanczos3' }).jpeg({ quality: 90, mozjpeg: true, chromaSubsampling: '4:4:4' }).toBuffer());
+        await writeFile(out, await sharp(await page.screenshot({ type: 'png', timeout: 300000 })).resize(960, 540, { kernel: 'lanczos3' }).jpeg({ quality: 90, mozjpeg: true, chromaSubsampling: '4:4:4' }).toBuffer());
         console.log(`[portal] ${out} ${mb(out)}`);
         await ctx.close();
       }

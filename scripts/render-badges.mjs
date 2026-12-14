@@ -24,7 +24,8 @@ const GLYPHS = {
   agents: stroke('<rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 7V4"/><circle cx="12" cy="3" r="1"/><circle cx="9" cy="12.5" r="1.2" fill="currentColor"/><circle cx="15" cy="12.5" r="1.2" fill="currentColor"/><path d="M9.5 16h5"/>'),
   rag: stroke('<path d="M13 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5"/><path d="M13 3l5 5h-5z"/><path d="M8 9h3M8 13h4"/><circle cx="16.5" cy="16" r="3"/><path d="m18.7 18.2 2.3 2.3"/>'),
   skills: stroke('<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>'),
-  hooks: stroke('<path d="M12 3v9a4 4 0 1 1-4-4"/><circle cx="12" cy="3" r="1"/>'),
+  hooks: stroke('<path d="M7 3v9a5 5 0 0 0 10 0V8"/><path d="m14 10.5 3-3 3 3"/><circle cx="7" cy="3" r="1.2" fill="currentColor"/>'),
+  shader: stroke('<path d="M2.5 15c2.4-6 4.8-6 7.2 0s4.8 6 7.2 0 3.4-4.2 4.6-2.4"/><path d="M3 6.5h6M3 9.5h4" opacity="0.7"/>'),
   harness: stroke('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>'),
   r3f: stroke('<path d="m12 2 8.5 5v10L12 22l-8.5-5V7z"/><path d="m12 12 8.5-5M12 12v10M12 12 3.5 7"/>'),
 };
@@ -79,7 +80,7 @@ const STACK = {
   creative: [
     ['Three.js', 'threedotjs'],
     ['React Three Fiber', 'g:r3f'],
-    ['GLSL', 'opengl'],
+    ['GLSL', 'g:shader'],
   ],
 };
 

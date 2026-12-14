@@ -133,7 +133,7 @@ export function RenderStage({ mode, data }: { mode: string; data: GithubData }) 
         camera={{ position: [0, 100, 300], fov: 40, near: 0.5, far: 20000 }}
       >
         <Suspense fallback={null}>
-          <World data={data} quality="high" night season={season} labels={mode === 'galaxy'} dpr={window.devicePixelRatio} />
+          <World data={data} quality="high" night season={season} labels={mode === 'galaxy'} dpr={window.devicePixelRatio} lite={new URLSearchParams(location.search).has('lite')} />
           {mode === 'metropolis' && <MetropolisLabels data={data} />}
           <Rig mode={mode} data={data} />
           <Driver loop={loop} />
