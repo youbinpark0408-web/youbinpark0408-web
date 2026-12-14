@@ -15,6 +15,7 @@ on:
       - 'site/src/world/**'
       - 'site/src/RenderStage.tsx'
       - 'site/public/textures/**'
+      - 'scripts/render-assets.mjs'
   schedule:
     - cron: '0 1 15 12 *' # winter: snow from Dec 15
     - cron: '0 1 1 1 *' # new year: fireworks Jan 1–7

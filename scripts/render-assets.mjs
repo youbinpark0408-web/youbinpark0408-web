@@ -41,7 +41,7 @@ function season(now = new Date()) {
 
 const JOBS = [
   { key: 'banner', mode: 'banner', w: 1600, h: 560, loop: 12, fps: FAST ? 6 : 10, out: 'banner', webpW: 1000, gifW: 0, q: 55 },
-  { key: 'metropolis', mode: 'metropolis', w: 1280, h: 640, loop: 24, fps: FAST ? 4 : 8, out: 'metropolis', webpW: 680, gifW: 0, q: 48 },
+  { key: 'metropolis', mode: 'metropolis', w: 1280, h: 600, loop: 24, fps: FAST ? 4 : 8, out: 'metropolis', webpW: 800, gifW: 0, q: 48 },
   { key: 'galaxy', mode: 'galaxy', w: 1280, h: 640, loop: 24, fps: FAST ? 4 : 10, out: 'galaxy', webpW: 860, gifW: 0, q: 60 },
 ];
 
