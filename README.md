@@ -72,7 +72,7 @@
 <h4>NEXUS 2077</h4>
 공개 GitHub 데이터로 만든 실시간 3D 도시와 우주. 이 프로필의 배너와 도시는 GitHub Actions가 자동으로 렌더링합니다.<br><br>
 <sub><code>React</code> <code>TypeScript</code> <code>Three.js</code> <code>R3F</code> <code>GLSL</code> <code>Playwright</code></sub><br>
-<sub><a href="https://github.com/youbinpark0408-web/youbinpark0408-web">Repository</a> · <a href="https://youbinpark0408-web.github.io/youbinpark0408-web/">Live</a></sub>
+<sub><a href="https://github.com/youbinpark0408-web/youbinpark0408-web">Repository</a></sub>
 </td>
 <td width="50%" valign="top">
 <img src="assets/portal-guidepage.jpg" width="100%" alt="Guidepage — landmark tower in the repository quarter">

@@ -15,13 +15,17 @@ const out = process.argv[2] || 'verify-out';
 await mkdir(out, { recursive: true });
 const browser = await chromium.launch(launchOptions());
 let bad = 0;
-for (const scheme of ['dark', 'light']) {
-  const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, colorScheme: scheme });
+const check = (ok, msg) => {
+  console.log(`  ${ok ? '✓' : '✗'} ${msg}`);
+  if (!ok) bad++;
+};
+for (const [scheme, vp] of [['dark', { width: 1280, height: 900 }], ['light', { width: 1280, height: 900 }], ['mobile', { width: 390, height: 844 }]]) {
+  const page = await browser.newPage({ viewport: vp, colorScheme: scheme === 'light' ? 'light' : 'dark', ...(scheme === 'mobile' ? { deviceScaleFactor: 3, isMobile: true, hasTouch: true } : {}) });
   await page.goto(`https://github.com/${USER}`, { waitUntil: 'networkidle' });
   const readme = page.locator('article.markdown-body').first();
   await readme.scrollIntoViewIfNeeded();
   // force lazy images to load
-  for (let y = 0; y < 6000; y += 600) {
+  for (let y = 0; y < 9000; y += 600) {
     await page.mouse.wheel(0, 600);
     await page.waitForTimeout(250);
   }
@@ -35,6 +39,21 @@ for (const scheme of ['dark', 'light']) {
     console.log(`  ${i.ok ? '✓' : '✗'} ${i.src} (${i.w}px natural, ${Math.round(i.shown)}px shown)`);
     if (!i.ok) bad++;
   }
+  // content checks: sections, Korean copy, removed items, no private details
+  const text = await readme.innerText();
+  const heads = await readme.locator('h3').allInnerTexts();
+  const order = ['About Me', 'Tech Stack', 'Currently Exploring', 'Featured Projects', 'Living Contribution Metropolis', 'GitHub Activity', 'Explore My Universe'];
+  check(order.every((h, i) => heads[i]?.includes(h)), `section order: ${heads.map((h) => h.replace('✦ ', '')).join(' → ')}`);
+  check(text.includes('새로운 기술을 탐구하고') && text.includes('Frontend Developer · AI Enthusiast · Creator'), 'About Me (Korean) shown');
+  check(text.includes('Always curious. Always building.'), 'footer shown');
+  check(!/Technology Galaxy|PSNR|before-after|Kubernetes/i.test(text + imgs.map((i) => i.src).join(' ')), 'galaxy / quality report / Kubernetes removed');
+  check(!/연차|years of experience|고객사|@[a-z0-9.-]+\.(com|net|kr)/i.test(text), 'no company / career / contact details');
+  const exploreLinks = await readme.locator('a[href*="github.io/youbinpark0408-web"]').count();
+  check(exploreLinks === 1, `one Explore link (${exploreLinks})`);
+  const badges = imgs.filter((i) => /^[a-z0-9-]+\.svg$/.test(i.src) && !/telemetry|divider|explore/.test(i.src));
+  check(badges.length === 26 && badges.every((b) => b.ok), `${badges.length} tech badges loaded`);
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  check(overflow <= 1, `no horizontal overflow (${overflow}px)`);
   await page.evaluate(() => window.scrollTo(0, 0));
   const banner = readme.locator('img').first();
   await banner.scrollIntoViewIfNeeded();

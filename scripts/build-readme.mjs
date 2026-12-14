@@ -47,7 +47,8 @@ const projects = names
     const p = PROJECTS[name];
     const img = existsSync(resolve(ROOT, `${RAW}/portal-${name}.jpg`)) ? `<img src="${RAW}/portal-${name}.jpg" width="100%" alt="${p.title} — ${p.form.toLowerCase()}">` : '';
     const links = [`<a href="https://github.com/${USER}/${name}">Repository</a>`];
-    if (repo?.homepage) links.push(`<a href="${repo.homepage}">Live</a>`);
+    // the profile repo's own site is the Explore section below: link it once
+    if (repo?.homepage && name !== USER) links.push(`<a href="${repo.homepage}">Live</a>`);
     return `<td width="50%" valign="top">
 ${img}
 <h4>${p.title}</h4>
