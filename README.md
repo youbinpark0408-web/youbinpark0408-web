@@ -86,16 +86,16 @@
 
 ### ✦ Living Contribution Metropolis
 
-<img src="assets/metropolis.webp" width="100%" alt="A circular plaza of 366 day-lots; days with contributions rise as lit towers around a landmark for each public repository.">
+<img src="assets/metropolis.webp" width="100%" alt="A circular plaza of 367 day-lots; days with contributions rise as lit towers around a landmark for each public repository.">
 
-<p align="center"><sub><i>Every commit builds a new part of the universe.</i><br>지난 1년(Dec 14, 2025 – Dec 14, 2026)의 실제 기여 기록으로 지은 도시입니다. 하루가 한 구획이고, 기여한 날에는 빛나는 타워가 올라갑니다.</sub></p>
+<p align="center"><sub><i>Every commit builds a new part of the universe.</i><br>지난 1년(Dec 14, 2025 – Dec 15, 2026)의 실제 기여 기록으로 지은 도시입니다. 하루가 한 구획이고, 기여한 날에는 빛나는 타워가 올라갑니다.</sub></p>
 
 ### ✦ GitHub Activity
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/telemetry-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="assets/telemetry-light.svg">
-  <img src="assets/telemetry-dark.svg" width="100%" alt="GitHub activity: 12 contributions in the last year, 2 active days, 2 public repositories.">
+  <img src="assets/telemetry-dark.svg" width="100%" alt="GitHub activity: 14 contributions in the last year, 2 active days, 2 public repositories.">
 </picture>
 
 ### ✦ Explore My Universe

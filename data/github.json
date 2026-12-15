@@ -1,6 +1,6 @@
 {
   "user": "youbinpark0408-web",
-  "generatedAt": "2026-12-14T09:47:30.203Z",
+  "generatedAt": "2026-12-15T22:57:13.907Z",
   "source": "graphql",
   "profile": {
     "login": "youbinpark0408-web",
@@ -12,8 +12,8 @@
     "publicRepos": 2
   },
   "totals": {
-    "contributions": 12,
-    "commits": 10,
+    "contributions": 14,
+    "commits": 12,
     "issues": 0,
     "pullRequests": 0,
     "reviews": 0,
@@ -1848,8 +1848,13 @@
     },
     {
       "date": "2026-12-14",
-      "count": 7,
+      "count": 9,
       "level": 4
+    },
+    {
+      "date": "2026-12-15",
+      "count": 0,
+      "level": 0
     }
   ],
   "repos": [
@@ -1863,8 +1868,8 @@
       "stars": 0,
       "forks": 0,
       "createdAt": "2026-12-14T08:17:36Z",
-      "pushedAt": "2026-12-14T09:43:44Z",
-      "sizeKb": 62097,
+      "pushedAt": "2026-12-14T10:29:07Z",
+      "sizeKb": 83354,
       "primaryLanguage": "TypeScript",
       "topics": [
         "github-actions",
@@ -1875,12 +1880,12 @@
         "webgl"
       ],
       "languages": {
-        "TypeScript": 109289,
-        "JavaScript": 48485,
+        "TypeScript": 109750,
+        "JavaScript": 62021,
         "CSS": 11710,
         "HTML": 1350
       },
-      "commits": 9
+      "commits": 13
     },
     {
       "name": "guidepage",
@@ -1913,30 +1918,30 @@
     "activeDays": 2,
     "busiestDay": {
       "date": "2026-12-14",
-      "count": 7
+      "count": 9
     },
     "firstDay": "2025-12-14",
-    "lastDay": "2026-12-14",
+    "lastDay": "2026-12-15",
     "languages": [
       {
         "name": "JavaScript",
-        "bytes": 130482,
-        "share": 0.43331794648698374
+        "bytes": 144018,
+        "share": 0.45702589489718204
       },
       {
         "name": "TypeScript",
-        "bytes": 109289,
-        "share": 0.3629380684969265
+        "bytes": 109750,
+        "share": 0.34828002030972327
       },
       {
         "name": "CSS",
         "bytes": 59642,
-        "share": 0.19806524244245707
+        "share": 0.18926758060421428
       },
       {
         "name": "HTML",
         "bytes": 1710,
-        "share": 0.005678742573632702
+        "share": 0.0054265041888804265
       }
     ],
     "months": [
@@ -1990,7 +1995,7 @@
       },
       {
         "month": "2026-12",
-        "count": 7
+        "count": 9
       }
     ],
     "stars": 0,
