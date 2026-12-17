@@ -1,6 +1,6 @@
 {
   "user": "youbinpark0408-web",
-  "generatedAt": "2026-12-17T07:02:54.354Z",
+  "generatedAt": "2026-12-17T09:42:11.926Z",
   "source": "graphql",
   "profile": {
     "login": "youbinpark0408-web",
@@ -1878,8 +1878,8 @@
       "stars": 0,
       "forks": 0,
       "createdAt": "2026-12-14T08:17:36Z",
-      "pushedAt": "2026-12-17T07:02:41Z",
-      "sizeKb": 91966,
+      "pushedAt": "2026-12-17T07:02:55Z",
+      "sizeKb": 102769,
       "primaryLanguage": "TypeScript",
       "topics": [
         "github-actions",
@@ -1891,11 +1891,11 @@
       ],
       "languages": {
         "TypeScript": 109750,
-        "JavaScript": 62021,
-        "CSS": 11710,
-        "HTML": 1350
+        "JavaScript": 68862,
+        "HTML": 12678,
+        "CSS": 11710
       },
-      "commits": 19
+      "commits": 20
     },
     {
       "name": "guidepage",
@@ -1935,23 +1935,23 @@
     "languages": [
       {
         "name": "JavaScript",
-        "bytes": 144018,
-        "share": 0.45702589489718204
+        "bytes": 150859,
+        "share": 0.4526372007476994
       },
       {
         "name": "TypeScript",
         "bytes": 109750,
-        "share": 0.34828002030972327
+        "share": 0.32929379607487796
       },
       {
         "name": "CSS",
         "bytes": 59642,
-        "share": 0.18926758060421428
+        "share": 0.17894980032344301
       },
       {
         "name": "HTML",
-        "bytes": 1710,
-        "share": 0.0054265041888804265
+        "bytes": 13038,
+        "share": 0.03911920285397958
       }
     ],
     "months": [
