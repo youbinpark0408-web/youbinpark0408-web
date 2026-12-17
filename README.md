@@ -42,7 +42,7 @@ Frontend Architecture &nbsp;·&nbsp; AI Development &nbsp;·&nbsp; Creative UI /
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/profile/activity-dark.svg">
-  <img src="assets/profile/activity-light.svg" width="100%" alt="14 contributions in the last year">
+  <img src="assets/profile/activity-light.svg" width="100%" alt="16 contributions in the last year">
 </picture>
 
 <sub>Logos via <a href="https://simpleicons.org">Simple Icons</a> · <a href="NOTICE.md">Notice</a></sub>
