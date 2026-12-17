@@ -3,8 +3,8 @@
 ## Third-party assets
 
 - **Planet textures** (`site/public/textures/*`) — © [Solar System Scope](https://www.solarsystemscope.com/textures/), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Colour grading is applied in shaders at runtime; the files themselves are unmodified.
-- **Brand icons** — path data from [Simple Icons](https://simpleicons.org/) (CC0 1.0), used in the 3D galaxy and the README tech-stack badges (`scripts/render-badges.mjs`). All marks (React, TypeScript, JavaScript, HTML5, CSS3, Recoil, Docker, Nginx, Git, GitHub, GitLab, Figma, Claude, OpenAI, Sentry, Google Chrome, Three.js) are trademarks of their respective owners and are used only to identify the technologies. Concepts without an official mark (MCP, AI agents, RAG, skills, hooks, harness engineering, Playwright, React Three Fiber, GLSL) use original line glyphs drawn for this project.
-- **Fonts** — Space Grotesk, Inter and JetBrains Mono via [Fontsource](https://fontsource.org/), licensed under the SIL Open Font License 1.1.
+- **Brand icons** — path data from [Simple Icons](https://simpleicons.org/) (CC0 1.0), used in the README tech chips (`scripts/render-profile-svg.mjs`) and the NEXUS 2077 3D galaxy. All marks (JavaScript, TypeScript, React, HTML5, CSS3, Recoil, Git, GitHub, Docker, Nginx, Figma, Claude, OpenAI, Sentry, Google Chrome, Three.js) are trademarks of their respective owners and are used only to identify the technologies. Concepts without an official mark (MCP, AI agents, RAG, Playwright, React Three Fiber, GLSL) use original line glyphs drawn for this project.
+- **Fonts** — Inter (profile banner), Space Grotesk and JetBrains Mono (3D site) via [Fontsource](https://fontsource.org/), licensed under the SIL Open Font License 1.1.
 
 ## Open-source references
 

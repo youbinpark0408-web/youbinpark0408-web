@@ -117,7 +117,7 @@ function card(theme) {
   return parts.join('\n');
 }
 
-for (const dir of ['assets', 'site/public/media']) {
+for (const dir of ['site/public/media']) {
   await mkdir(resolve(ROOT, dir), { recursive: true });
   for (const theme of Object.keys(THEMES)) await writeFile(resolve(ROOT, dir, `telemetry-${theme}.svg`), card(theme));
 }

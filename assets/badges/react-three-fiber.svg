@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="169" height="32" viewBox="0 0 169 32" role="img" aria-label="React Three Fiber">
-<title>React Three Fiber</title>
-<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#161c3d"/><stop offset="1" stop-color="#0c1029"/></linearGradient></defs>
-<rect x="0.5" y="0.5" width="168" height="31" rx="9" fill="url(#g)" stroke="#3a3f7a"/>
-<g transform="translate(12 7) scale(0.75)" color="#9fe7ff"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 8.5 5v10L12 22l-8.5-5V7z"/><path d="m12 12 8.5-5M12 12v10M12 12 3.5 7"/></g></g>
-<text x="39" y="20.5" textLength="116" lengthAdjust="spacingAndGlyphs" fill="#e6e9ff" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="13" font-weight="600">React Three Fiber</text>
-</svg>

@@ -1,7 +1,8 @@
 name: Update data
 
-# Daily, cheap: refresh GitHub data, telemetry cards and README.
-# Heavy 3D renders are dispatched only when their content key is stale.
+# Daily and cheap (well under a minute): refresh GitHub data, rebuild the small SVG
+# graphics (contribution graph, tech chips) and the README. No 3D rendering here:
+# the profile banner holds no data and is rendered locally (scripts/render-profile.mjs).
 on:
   schedule:
     - cron: '17 3 * * *'
@@ -18,7 +19,7 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -32,42 +33,27 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: node scripts/fetch-data.mjs
 
-      - name: Telemetry cards, seasonal divider + README
+      - name: Profile graphics + README
         run: |
+          node scripts/render-profile-svg.mjs
           node scripts/render-cards.mjs
-          node scripts/render-badges.mjs
           node scripts/build-readme.mjs
-
-      # Only active days / repos that move the city's pixels make a render stale;
-      # the calendar window sliding by a day does not.
-      - name: Which renders are stale?
-        id: diff
-        run: |
-          jobs=$(node scripts/render-keys.mjs metropolis portals)
-          echo "jobs=$jobs" >> "$GITHUB_OUTPUT"
-          echo "stale renders: ${jobs:-none}"
 
       - name: Commit
         id: commit
         run: |
-          git config user.name "nexus-2077-bot"
+          git config user.name "profile-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data assets README.md site/public
           if git diff --cached --quiet; then echo "changed=false" >> "$GITHUB_OUTPUT"; exit 0; fi
-          git commit -m "chore(data): refresh GitHub telemetry"
+          git commit -m "chore(data): refresh GitHub activity"
           git pull --rebase
           git push
           echo "changed=true" >> "$GITHUB_OUTPUT"
 
-      # Pushes made with GITHUB_TOKEN do not trigger workflows; dispatch explicitly.
-      - name: Re-render stale city loops
-        if: steps.diff.outputs.jobs != ''
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh workflow run render.yml -f only="${{ steps.diff.outputs.jobs }}"
-
-      - name: Deploy Pages
-        if: steps.commit.outputs.changed == 'true' && steps.diff.outputs.jobs == ''
+      # Pushes made with GITHUB_TOKEN do not trigger workflows; dispatch the site deploy explicitly.
+      - name: Deploy Pages (3D site reads the same data)
+        if: steps.commit.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run pages.yml

@@ -2,7 +2,7 @@
 /**
  * Checks the README as GitHub renders it on the profile page:
  * every image loads (through GitHub's camo proxy), the animated WebP banner
- * actually animates, and both colour schemes pick the right telemetry card.
+ * actually animates, and the right banner / graph variant is picked per colour scheme and width.
  *   node scripts/verify-profile.mjs <outDir>
  */
 import { mkdir } from 'node:fs/promises';
@@ -31,7 +31,7 @@ for (const [scheme, vp] of [['dark', { width: 1280, height: 900 }], ['light', { 
   }
   await page.waitForTimeout(2500);
   const imgs = await readme.locator('img').evaluateAll((list) =>
-    list.map((i) => ({ src: (i.getAttribute('data-canonical-src') || i.currentSrc || i.src).split('/').pop(), ok: i.complete && i.naturalWidth > 0, w: i.naturalWidth, shown: i.getBoundingClientRect().width })),
+    list.map((i) => ({ src: decodeURIComponent(i.currentSrc || i.getAttribute('data-canonical-src') || i.src).split('?')[0].split('/').pop(), ok: i.complete && i.naturalWidth > 0, w: i.naturalWidth, shown: i.getBoundingClientRect().width })),
   );
   console.log(`${scheme}:`);
   for (const i of imgs) {
@@ -42,16 +42,17 @@ for (const [scheme, vp] of [['dark', { width: 1280, height: 900 }], ['light', { 
   // content checks: sections, Korean copy, removed items, no private details
   const text = await readme.innerText();
   const heads = await readme.locator('h3').allInnerTexts();
-  const order = ['About Me', 'Tech Stack', 'Currently Exploring', 'Featured Projects', 'Living Contribution Metropolis', 'GitHub Activity', 'Explore My Universe'];
-  check(order.every((h, i) => heads[i]?.includes(h)), `section order: ${heads.map((h) => h.replace('✦ ', '')).join(' → ')}`);
-  check(text.includes('새로운 기술을 탐구하고') && text.includes('Frontend Developer · AI Enthusiast · Creator'), 'About Me (Korean) shown');
-  check(text.includes('Always curious. Always building.'), 'footer shown');
-  check(!/Technology Galaxy|PSNR|before-after|Kubernetes/i.test(text + imgs.map((i) => i.src).join(' ')), 'galaxy / quality report / Kubernetes removed');
+  const order = ['Hello, world!', 'Tech Stack', 'Things I Explore', 'Projects', 'GitHub Activity'];
+  check(order.every((h, i) => heads[i]?.includes(h)), `section order: ${heads.join(' → ')}`);
+  check(text.includes('새로운 기술을 탐구하고, 작은 아이디어를 실제 서비스로 만들어갑니다.') && text.includes('Frontend · AI · Creative Development'), 'intro (Korean) shown');
+  check(!/NEXUS 2077 —|Metropolis|Technology Galaxy|PSNR|before-after|Kubernetes|Always curious/i.test(text + imgs.map((i) => i.src).join(' ')), 'old universe banner / city / galaxy / report removed');
+  check(text.includes('NEXUS 2077') && text.includes('Creative Experiment'), 'NEXUS 2077 kept as a project');
   check(!/연차|years of experience|고객사|@[a-z0-9.-]+\.(com|net|kr)/i.test(text), 'no company / career / contact details');
-  const exploreLinks = await readme.locator('a[href*="github.io/youbinpark0408-web"]').count();
-  check(exploreLinks === 1, `one Explore link (${exploreLinks})`);
-  const badges = imgs.filter((i) => /^[a-z0-9-]+\.svg$/.test(i.src) && !/telemetry|divider|explore/.test(i.src));
-  check(badges.length === 26 && badges.every((b) => b.ok), `${badges.length} tech badges loaded`);
+  const chips = imgs.filter((i) => /^[a-z0-9-]+\.svg$/.test(i.src) && !/activity/.test(i.src));
+  check(chips.length === 22 && chips.every((b) => b.ok), `${chips.length} tech chips loaded`);
+  const want = scheme === 'mobile' ? 'banner-compact-dark' : `banner-wide-${scheme}`;
+  check(imgs.some((i) => i.src.includes(want) && i.ok), `banner variant ${want}`);
+  check(imgs.some((i) => i.src.includes(`activity-${scheme === 'light' ? 'light' : 'dark'}`) && i.ok), 'contribution graph matches theme');
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   check(overflow <= 1, `no horizontal overflow (${overflow}px)`);
   await page.evaluate(() => window.scrollTo(0, 0));

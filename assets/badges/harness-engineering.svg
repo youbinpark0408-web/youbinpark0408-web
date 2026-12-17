@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="182" height="32" viewBox="0 0 182 32" role="img" aria-label="Harness Engineering">
-<title>Harness Engineering</title>
-<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#161c3d"/><stop offset="1" stop-color="#0c1029"/></linearGradient></defs>
-<rect x="0.5" y="0.5" width="181" height="31" rx="9" fill="url(#g)" stroke="#3a3f7a"/>
-<g transform="translate(12 7) scale(0.75)" color="#9fe7ff"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></g></g>
-<text x="39" y="20.5" textLength="129" lengthAdjust="spacingAndGlyphs" fill="#e6e9ff" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="13" font-weight="600">Harness Engineering</text>
-</svg>

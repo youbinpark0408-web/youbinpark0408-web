@@ -31,7 +31,8 @@ import { renderKeys, renderSeason as season, saveKey, storedKeys } from './rende
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = join(ROOT, 'dist');
-const OUT = join(ROOT, 'assets');
+// README no longer shows these loops: they land in verify-out/ for review; only the poster goes to the site
+const OUT = join(ROOT, 'verify-out/cinematics');
 const MEDIA = join(ROOT, 'site/public/media');
 const args = process.argv.slice(2);
 const FAST = args.includes('--fast');

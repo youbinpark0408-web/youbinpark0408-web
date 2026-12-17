@@ -1,29 +1,15 @@
-name: Render cinematics
+name: Render NEXUS 2077 poster
 
-# Expensive WebGL renders (2x supersampled, SwiftShader on CI). Every job is gated by a
-# content key (scripts/render-keys.mjs): it re-renders only when scene code, textures or
-# city-shaping data actually changed. No seasonal schedule: snow and fireworks run live
-# on the Pages site by date, and the README only swaps its (free) SVG divider.
+# Manual only. The NEXUS 2077 3D site (a Creative Experiment, not the profile) keeps a
+# static poster for browsers without WebGL. Nothing here runs on a schedule or on push;
+# the profile README uses no 3D renders.
 on:
   workflow_dispatch:
     inputs:
       only:
-        description: 'Jobs (space separated: banner metropolis portals galaxy). Empty = banner metropolis portals.'
+        description: 'Jobs (space separated: banner metropolis portals galaxy)'
         required: false
-        default: ''
-      force:
-        description: 'Render even if the content key says the asset is current'
-        type: boolean
-        default: false
-  push:
-    branches: [main]
-    paths:
-      - 'site/src/world/**'
-      - 'site/src/RenderStage.tsx'
-      - 'site/src/content.ts'
-      - 'site/src/styles.css'
-      - 'site/public/textures/**'
-      - 'scripts/render-assets.mjs'
+        default: 'banner'
 
 permissions:
   contents: write
@@ -36,8 +22,7 @@ concurrency:
 jobs:
   render:
     runs-on: ubuntu-latest
-    # Measured: see docs/quality/REPORT.md (CI render cost). Full banner+metropolis on CPU.
-    timeout-minutes: 150
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -45,44 +30,26 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-
-      - name: Anything to render?
-        id: stale
-        run: |
-          if [ "${{ github.event.inputs.force }}" = "true" ]; then jobs="${{ github.event.inputs.only }}"; jobs="${jobs:-banner metropolis portals}";
-          else jobs=$(node scripts/render-keys.mjs ${{ github.event.inputs.only }}); fi
-          echo "jobs=$jobs" >> "$GITHUB_OUTPUT"
-          echo "stale jobs: ${jobs:-none}"
-
       - name: Cache Playwright browser
-        if: steps.stale.outputs.jobs != ''
         uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
-      - name: Install Chromium + system deps
-        if: steps.stale.outputs.jobs != ''
-        run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium
 
       - name: Render (software WebGL via SwiftShader)
-        if: steps.stale.outputs.jobs != ''
         env:
           CI: 'true'
-        run: node scripts/render-assets.mjs ${{ steps.stale.outputs.jobs }} --force
+        run: node scripts/render-assets.mjs ${{ github.event.inputs.only }} --force
 
-      - name: Rebuild README
-        if: steps.stale.outputs.jobs != ''
-        run: node scripts/build-readme.mjs
-
-      - name: Commit renders
+      - name: Commit poster
         id: commit
-        if: steps.stale.outputs.jobs != ''
         run: |
-          git config user.name "nexus-2077-bot"
+          git config user.name "profile-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets site/public/media README.md
+          git add site/public/media
           if git diff --cached --quiet; then echo "changed=false" >> "$GITHUB_OUTPUT"; exit 0; fi
-          git commit -m "chore(render): refresh cinematic assets"
+          git commit -m "chore(site): refresh NEXUS 2077 poster"
           git pull --rebase
           git push
           echo "changed=true" >> "$GITHUB_OUTPUT"

@@ -1,143 +1,80 @@
 #!/usr/bin/env node
 /**
- * Builds README.md from data/github.json + curated project notes.
- * Only verifiable facts: numbers come from the GitHub API, descriptions of
- * projects come from reading their source (site/src/content.ts mirrors these).
+ * Builds README.md (the GitHub profile) from data/github.json.
+ * Minimal by design: one animated banner, a few lines of text, tech chips,
+ * a couple of projects and a small contribution graph. Only real data.
+ *
+ *   node scripts/build-readme.mjs [--draft=A|B|C --out=path]   (drafts: design comparison only)
  */
 import { readFile, writeFile } from 'node:fs/promises';
-import { existsSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { STACK, chipId } from './render-profile-svg.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const arg = (k) => process.argv.find((a) => a.startsWith(`--${k}=`))?.split('=')[1];
+const DRAFT = arg('draft');
 const data = JSON.parse(await readFile(resolve(ROOT, 'data/github.json'), 'utf8'));
 const USER = data.user;
 const PAGES = `https://${USER}.github.io/${USER}/`;
-const RAW = 'assets';
+const A = 'assets/profile';
 
-const PROJECTS = {
-  guidepage: {
-    title: 'Guidepage',
-    summary: '엑셀 가이드 시트를 불러와 표로 검토하고, 항목별 의견 · 되돌리기 · 버전 기록 · IndexedDB 저장 · 엑셀 내보내기를 지원하는 리뷰 워크스페이스.',
-    stack: ['React', 'Recoil', 'SheetJS', 'IndexedDB', 'Vite'],
-    form: 'Landmark tower in the Repository Quarter',
-  },
-  [USER]: {
-    title: 'NEXUS 2077',
-    summary: '공개 GitHub 데이터로 만든 실시간 3D 도시와 우주. 이 프로필의 배너와 도시는 GitHub Actions가 자동으로 렌더링합니다.',
-    stack: ['React', 'TypeScript', 'Three.js', 'R3F', 'GLSL', 'Playwright'],
-    form: 'Orbital station above the city',
-  },
-};
+// Draft banners are stills from verify-out/drafts; the shipped banner is the animated silk loop.
+const BANNER = DRAFT
+  ? (layout, theme) => `verify-out/drafts/banner-${{ A: 'silk', B: 'glass', C: 'lines' }[DRAFT]}-${layout}-${theme}.png`
+  : (layout, theme) => `${A}/banner-${layout}-${theme}.webp`;
 
-const own = data.repos.filter((r) => !r.fork);
-const names = own.map((r) => r.name);
-if (!names.includes(USER)) names.push(USER);
-const d = data.derived;
-const fmt = (iso) => new Date(iso + (iso.length === 10 ? 'T00:00:00Z' : '')).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' });
-const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
-const badges = JSON.parse(await readFile(resolve(ROOT, 'assets/badges/manifest.json'), 'utf8'));
-const row = (group) => badges[group].map((b) => `<img src="${RAW}/badges/${b.id}.svg" height="32" alt="${b.label}">`).join('&nbsp;\n');
-const divider = `<p align="center"><img src="${RAW}/divider.svg" width="100%" alt=""></p>`;
+const themed = (light, dark, attrs) => `<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="${dark}">
+  <img src="${light}" ${attrs}>
+</picture>`;
 
-const projects = names
-  .filter((name) => PROJECTS[name])
-  .map((name) => {
-    const repo = own.find((r) => r.name === name);
-    const p = PROJECTS[name];
-    const img = existsSync(resolve(ROOT, `${RAW}/portal-${name}.jpg`)) ? `<img src="${RAW}/portal-${name}.jpg" width="100%" alt="${p.title} — ${p.form.toLowerCase()}">` : '';
-    const links = [`<a href="https://github.com/${USER}/${name}">Repository</a>`];
-    // the profile repo's own site is the Explore section below: link it once
-    if (repo?.homepage && name !== USER) links.push(`<a href="${repo.homepage}">Live</a>`);
-    return `<td width="50%" valign="top">
-${img}
-<h4>${p.title}</h4>
-${p.summary}<br><br>
-<sub>${p.stack.map((s) => `<code>${s}</code>`).join(' ')}</sub><br>
-<sub>${links.join(' · ')}</sub>
-</td>`;
-  });
+const banner = `<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="${BANNER('compact', 'dark')}">
+  <source media="(max-width: 600px)" srcset="${BANNER('compact', 'light')}">
+  <source media="(prefers-color-scheme: dark)" srcset="${BANNER('wide', 'dark')}">
+  <img src="${BANNER('wide', 'light')}" width="100%" alt="youbinpark0408-web — Frontend Developer & Creative Builder">
+</picture>`;
+
+const tiles = DRAFT === 'B';
+const chips = (items) => items
+  .map(([label]) => themed(`${A}/stack/light/${chipId(label)}.svg`, `${A}/stack/dark/${chipId(label)}.svg`, `height="${tiles ? 44 : 30}" alt="${label}" title="${label}"`).replace(/\n\s*/g, ''))
+  .join(' ');
+const stack = STACK.map(([group, items]) => `<sub>${group.toUpperCase()}</sub><br>\n${chips(items)}`).join('\n\n');
+
+const projects = [
+  { name: 'Guidepage', repo: 'guidepage', note: '엑셀 가이드 시트를 표로 검토하는 리뷰 워크스페이스', stack: 'React · Recoil' },
+  { name: 'NEXUS 2077', repo: USER, note: '실제 GitHub 데이터로 만든 3D 도시와 우주 · Creative Experiment', stack: 'Three.js · R3F · GLSL', live: PAGES },
+].filter((p) => p.repo === USER || data.repos.some((r) => r.name === p.repo));
 
 const readme = `<!-- Generated by scripts/build-readme.mjs — edit the script, not this file. -->
-<img src="${RAW}/banner.webp" width="100%" alt="NEXUS 2077 — youbinpark0408-web, Frontend Engineer & Builder. A night city under a ringed planet. Building the future, one commit at a time.">
+${banner}
 
-### ✦ About Me
+### Hello, world! ✳︎
 
-**Frontend Developer · AI Enthusiast · Creator**
+새로운 기술을 탐구하고, 작은 아이디어를 실제 서비스로 만들어갑니다.
 
-새로운 기술을 탐구하고, 아이디어를 실제 서비스로 만드는 것을 좋아합니다.<br>
-사용자 경험과 개발 효율성을 고민하며, 더 나은 개발 방식을 찾아가고 있습니다.
+<sub>Frontend · AI · Creative Development</sub>
 
-${divider}
+### Tech Stack
 
-### ✦ Tech Stack
+${stack}
 
-**Languages & Frontend**
+### Things I Explore
 
-${row('frontend')}
+Frontend Architecture &nbsp;·&nbsp; AI Development &nbsp;·&nbsp; Creative UI / UX &nbsp;·&nbsp; Side Projects &nbsp;·&nbsp; Developer Experience
 
-**Infrastructure & Tools**
+### Projects
 
-${row('infra')}
+${projects.map((p) => `- **[${p.name}](https://github.com/${USER}/${p.repo})** — ${p.note}${p.live ? ` · [Live ↗](${p.live})` : ''} &nbsp;<sub>${p.stack}</sub>`).join('\n')}
 
-**AI & Development**
+### GitHub Activity
 
-${row('ai')}
+${themed(`${A}/activity-light.svg`, `${A}/activity-dark.svg`, `width="100%" alt="${data.totals.contributions} contributions in the last year"`)}
 
-**Testing & Quality**
-
-${row('testing')}
-
-**Creative Development** <sub>— 요즘 즐겨 탐구하는 영역</sub>
-
-${row('creative')}
-
-### ✦ Currently Exploring
-
-- **Frontend Architecture** — 오래 버티는 구조
-- **AI-powered Development** — AI와 함께 만드는 개발 흐름
-- **Creative Side Projects** — 떠오른 아이디어를 바로 만들어 보기
-- **Interactive Web & 3D** — 화면 너머의 경험
-- **Developer Experience** — 더 편하게, 더 빠르게
-
-${divider}
-
-### ✦ Featured Projects
-
-<table>
-<tr>
-${projects.join('\n')}
-</tr>
-</table>
-
-### ✦ Living Contribution Metropolis
-
-<img src="${RAW}/metropolis.webp" width="100%" alt="A circular plaza of ${data.days.length} day-lots; days with contributions rise as lit towers around a landmark for each public repository.">
-
-<p align="center"><sub><i>Every commit builds a new part of the universe.</i><br>지난 1년(${fmt(d.firstDay)} – ${fmt(d.lastDay)})의 실제 기여 기록으로 지은 도시입니다. 하루가 한 구획이고, 기여한 날에는 빛나는 타워가 올라갑니다.</sub></p>
-
-### ✦ GitHub Activity
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="${RAW}/telemetry-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="${RAW}/telemetry-light.svg">
-  <img src="${RAW}/telemetry-dark.svg" width="100%" alt="GitHub activity: ${plural(data.totals.contributions, 'contribution')} in the last year, ${plural(d.activeDays, 'active day')}, ${plural(own.length, 'public repository', 'public repositories')}.">
-</picture>
-
-### ✦ Explore My Universe
-
-<p align="center">
-  <a href="${PAGES}"><img src="${RAW}/explore.svg" height="52" alt="Explore My Universe"></a>
-  <br>
-  <sub>도시와 기술 행성계를 실시간 3D로 직접 둘러볼 수 있어요.</sub>
-</p>
-
-${divider}
-
-<p align="center"><b>Always curious. Always building.</b></p>
-
-<p align="center"><sub>Textures © <a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a> (CC BY 4.0) · Logos via Simple Icons · <a href="NOTICE.md">Notice</a></sub></p>
+<sub>Logos via <a href="https://simpleicons.org">Simple Icons</a> · <a href="NOTICE.md">Notice</a></sub>
 `;
 
-await writeFile(resolve(ROOT, 'README.md'), readme);
-console.log('[readme] README.md written');
+const out = resolve(ROOT, arg('out') ?? 'README.md');
+await writeFile(out, readme);
+console.log(`[readme] ${out} written`);

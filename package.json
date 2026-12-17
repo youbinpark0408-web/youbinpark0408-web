@@ -2,7 +2,7 @@
   "name": "nexus-2077",
   "private": true,
   "version": "1.0.0",
-  "description": "NEXUS 2077 — cinematic GitHub developer universe for youbinpark0408-web",
+  "description": "GitHub profile of youbinpark0408-web (minimal README + NEXUS 2077 3D experiment)",
   "type": "module",
   "scripts": {
     "dev": "vite --config site/vite.config.ts",
@@ -11,6 +11,8 @@
     "data": "node scripts/fetch-data.mjs",
     "cards": "node scripts/render-cards.mjs",
     "render": "node scripts/render-assets.mjs",
+    "banner": "node scripts/render-profile.mjs",
+    "readme": "node scripts/render-profile-svg.mjs && node scripts/build-readme.mjs",
     "verify": "node scripts/verify.mjs"
   },
   "dependencies": {

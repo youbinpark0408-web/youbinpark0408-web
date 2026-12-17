@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<!--
+  Profile banner stage. Rendered frame by frame by scripts/render-profile.mjs
+  (Playwright, 2x supersampled) into the README's animated WebP.
+
+  ?v=silk|glass|lines   artwork variant (design drafts; silk is the shipped one)
+  ?theme=light|dark     GitHub colour mode
+  ?layout=wide|compact  wide = desktop README, compact = narrow screens
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>banner</title>
+<style>
+  @font-face { font-family: Inter; src: url(/node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2) format('woff2'); font-weight: 100 900; }
+  :root { --bg: #f7f6f3; --ink: #1d1d1f; --mute: #6e6e76; --accent: #8c86c9; }
+  :root.dark { --bg: #15151b; --ink: #f2f2f4; --mute: #9a9aa6; --accent: #a7a1e6; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .type { position: absolute; left: 6.2%; top: 50%; transform: translateY(-50%); font-family: Inter, system-ui, sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
+  .name { font-size: 76px; font-weight: 640; letter-spacing: -0.042em; line-height: 1; margin: 0; }
+  .role { font-size: 30px; font-weight: 440; letter-spacing: -0.012em; color: var(--mute); margin: 22px 0 0; }
+  .role b { font-weight: 440; color: var(--accent); }
+  .compact .type { left: 8%; top: 9%; transform: none; }
+  .compact .name { font-size: 92px; }
+  .compact .role { font-size: 40px; margin-top: 26px; }
+</style>
+<script type="importmap">{ "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="type">
+  <p class="name">youbinpark0408-web</p>
+  <p class="role">Frontend Developer <b>&amp;</b> Creative Builder</p>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const q = new URLSearchParams(location.search);
+const V = q.get('v') || 'silk';
+const DARK = q.get('theme') === 'dark';
+const COMPACT = q.get('layout') === 'compact';
+document.documentElement.classList.toggle('dark', DARK);
+document.body.classList.toggle('compact', COMPACT);
+
+const canvas = document.getElementById('c');
+const W = innerWidth, H = innerHeight;
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, preserveDrawingBuffer: true });
+renderer.setPixelRatio(devicePixelRatio);
+renderer.setSize(W, H, false);
+renderer.toneMapping = THREE.NeutralToneMapping;
+renderer.toneMappingExposure = DARK ? 0.95 : 1.0;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+const BG = new THREE.Color(DARK ? '#15151b' : '#f7f6f3');
+const scene = new THREE.Scene();
+scene.background = BG;
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.03).texture;
+scene.environmentIntensity = DARK ? 0.45 : 0.7;
+
+const camera = new THREE.PerspectiveCamera(30, W / H, 0.1, 200);
+camera.position.set(0, 0, 30);
+
+const TAU = Math.PI * 2;
+let update = () => {};
+
+// ---------------------------------------------------------------------------
+// Ribbon: a wide strip swept along a smooth closed-form curve, twisting as it
+// goes. Every term is a whole harmonic of the loop phase, so frame 0 == frame N.
+// ---------------------------------------------------------------------------
+function ribbon({ seg = 700, across = 48, width, len, path, twist, material }) {
+  const geo = new THREE.PlaneGeometry(1, 1, seg, across);
+  const mesh = new THREE.Mesh(geo, material);
+  const P = geo.attributes.position;
+  const c = new THREE.Vector3(), n = new THREE.Vector3(), t = new THREE.Vector3(), b = new THREE.Vector3(), a = new THREE.Vector3(), up = new THREE.Vector3();
+  const cs = [], bs = [];
+  mesh.userData.set = (ph) => {
+    // centreline + frame per column
+    for (let i = 0; i <= seg; i++) {
+      const s = i / seg;
+      path(s, ph, c); path(Math.min(1, s + 1e-3), ph, a); path(Math.max(0, s - 1e-3), ph, b);
+      t.subVectors(a, b).normalize();
+      up.set(0, 0, 1);
+      n.crossVectors(t, up).normalize();                // in-plane side vector
+      const th = twist(s, ph);
+      const side = n.clone().multiplyScalar(Math.cos(th)).addScaledVector(new THREE.Vector3().crossVectors(t, n).normalize(), Math.sin(th));
+      cs[i] = c.clone(); bs[i] = side;
+    }
+    for (let j = 0; j <= across; j++) {
+      const v = j / across - 0.5;
+      for (let i = 0; i <= seg; i++) {
+        const s = i / seg;
+        // taper the ends so the strip enters and leaves the frame softly
+        const w = width(s, ph) * v;
+        const k = j * (seg + 1) + i;
+        P.setXYZ(k, cs[i].x + bs[i].x * w, cs[i].y + bs[i].y * w, cs[i].z + bs[i].z * w);
+      }
+    }
+    P.needsUpdate = true;
+    geo.computeVertexNormals();
+  };
+  return mesh;
+}
+
+if (V === 'silk' || V === 'glass') {
+  const glass = V === 'glass';
+  // colour runs along the ribbon: lavender -> periwinkle -> pearl
+  const stops = (DARK ? ['#9a8ef0', '#6f93f2', '#cfc6fb'] : ['#b2a6f2', '#8fb0f6', '#ece4fb']).map((c) => new THREE.Color(c));
+  const tint = (s, out) => s < 0.5 ? out.lerpColors(stops[0], stops[1], s * 2) : out.lerpColors(stops[1], stops[2], s * 2 - 1);
+  const mat = (k) => new THREE.MeshPhysicalMaterial(glass ? {
+    vertexColors: true, roughness: 0.06, metalness: 0, transmission: 0.95, thickness: 0.8, ior: 1.4,
+    iridescence: 0.7, iridescenceIOR: 1.3, iridescenceThicknessRange: [200, 480], side: THREE.DoubleSide, envMapIntensity: 1.3,
+  } : {
+    vertexColors: true, roughness: 0.38, metalness: 0, sheen: 1, sheenRoughness: 0.3,
+    sheenColor: new THREE.Color(DARK ? '#c9c2ff' : '#ffffff'), clearcoat: 0.25, clearcoatRoughness: 0.35,
+    iridescence: 0.18, iridescenceIOR: 1.2, side: THREE.DoubleSide,
+  });
+
+  const S = COMPACT ? 0.6 : 0.84;               // compact layout: ribbon sits lower, under the type
+  const OX = COMPACT ? -10 : -1.5, OY = COMPACT ? -4.2 : 0;
+  // cubic Bezier sweep: enters from the right edge, curls left, leaves to the right again
+  const bez = (p0, p1, p2, p3, s) => { const u = 1 - s; return u*u*u*p0 + 3*u*u*s*p1 + 3*u*s*s*p2 + s*s*s*p3; };
+  const defs = [
+    { w: 6.2, P: [[44, -12, 2], [-8, -5, 9], [2, 10, -5], [44, 9, -6]], tw: 1.7, seed: 0 },
+    { w: 2.4, P: [[44, -6, -4], [0, -10, 2], [6, 8, -9], [44, 12, -10]], tw: 2.2, seed: 2.1 },
+  ];
+  const strips = defs.map((d, k) => {
+    const m = ribbon({
+      seg: 720, across: 56,
+      width: () => d.w * S,
+      path: (s, ph, out) => {
+        const [p0, p1, p2, p3] = d.P;
+        const wob = (i, a) => a * Math.sin(ph + d.seed + i * 1.7);
+        const x = bez(p0[0], p1[0] + wob(0, 1.4), p2[0] + wob(1, 1.2), p3[0], s);
+        const y = bez(p0[1], p1[1] + wob(2, 0.9), p2[1] + wob(3, 1.1), p3[1], s);
+        const z = bez(p0[2], p1[2] + wob(4, 1.5), p2[2] + wob(5, 1.5), p3[2], s);
+        return out.set(OX + x * S + (1 - S) * 14, OY + y * S, z * S);
+      },
+      twist: (s, ph) => d.tw * Math.PI * s + 0.75 * Math.sin(TAU * s * 1.2 + ph + d.seed) + 0.25 * Math.sin(2 * ph + s * 9),
+      material: mat(k),
+    });
+    const geo = m.geometry, n = geo.attributes.position.count, col = new Float32Array(n * 3), c = new THREE.Color();
+    const seg = 720;
+    for (let i = 0; i < n; i++) { const s = (i % (seg + 1)) / seg; tint(k ? Math.min(1, s * 0.8 + 0.15) : s, c); c.toArray(col, i * 3); }
+    geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    return m;
+  });
+  strips.forEach((m) => scene.add(m));
+
+  const key = new THREE.DirectionalLight('#ffffff', DARK ? 1.3 : 1.5); key.position.set(-6, 10, 12); scene.add(key);
+  const rim = new THREE.DirectionalLight('#9db8ff', DARK ? 2.4 : 1.1); rim.position.set(10, -4, -8); scene.add(rim);
+  const fill = new THREE.DirectionalLight('#c8bfff', DARK ? 1.0 : 0.6); fill.position.set(-12, -6, 6); scene.add(fill);
+
+  if (glass) {
+    // soft colour pools far behind the glass, fading into the page colour on every side
+    const g = document.createElement('canvas'); g.width = 2048; g.height = 512;
+    const x = g.getContext('2d');
+    x.fillStyle = '#' + BG.getHexString(THREE.SRGBColorSpace); x.fillRect(0, 0, 2048, 512);
+    for (const [cx, cy, r, col] of [[1380, 200, 300, DARK ? 'rgba(120,110,220,0.35)' : 'rgba(176,166,244,0.38)'], [1640, 320, 260, DARK ? 'rgba(80,130,230,0.3)' : 'rgba(150,186,250,0.36)']]) {
+      const gr = x.createRadialGradient(cx, cy, 0, cx, cy, r); gr.addColorStop(0, col); gr.addColorStop(1, col.replace(/[\d.]+\)$/, '0)'));
+      x.fillStyle = gr; x.fillRect(0, 0, 2048, 512);
+    }
+    const tex = new THREE.CanvasTexture(g); tex.colorSpace = THREE.SRGBColorSpace;
+    const plane = new THREE.Mesh(new THREE.PlaneGeometry(4 * 30, 30), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }));
+    plane.position.z = -26; scene.add(plane);
+  }
+
+  update = (t) => { const ph = TAU * t; strips.forEach((m) => m.userData.set(ph)); };
+}
+
+if (V === 'lines') {
+  // Flowing contour field: thin anti-aliased iso-lines of a slowly warping height field.
+  camera.position.set(0, 0, 1);
+  const mat = new THREE.ShaderMaterial({
+    uniforms: { uPh: { value: 0 }, uAspect: { value: W / H }, uDark: { value: DARK ? 1 : 0 }, uBg: { value: new THREE.Vector3(...new THREE.Color().setStyle(DARK ? '#15151b' : '#f7f6f3', THREE.LinearSRGBColorSpace).toArray()) } },
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy * 2.0, 0.0, 1.0); }',
+    fragmentShader: `
+      precision highp float; varying vec2 vUv; uniform float uPh, uAspect, uDark; uniform vec3 uBg;
+      float h(vec2 p){
+        float c = cos(uPh), s = sin(uPh), c2 = cos(2.0*uPh), s2 = sin(2.0*uPh);
+        float v = 0.0;
+        v += 0.55*sin(p.x*1.3 + 0.8*sin(p.y*1.7 + 0.6*c) + 0.5*s);
+        v += 0.35*sin(p.y*2.1 - 0.9*p.x + 0.7*s2 + 0.4*c);
+        v += 0.22*sin(length(p - vec2(2.2 + 0.3*c, 0.2 + 0.2*s))*3.1 - 0.6*c2);
+        return v;
+      }
+      void main(){
+        vec2 p = vec2((vUv.x - 0.5)*uAspect, vUv.y - 0.5) * 3.2;
+        float v = h(p) * 9.0;
+        float f = abs(fract(v) - 0.5);
+        float w = fwidth(v);
+        float line = 1.0 - smoothstep(0.0, w*1.1, f - 0.5 + w*0.6);
+        line = clamp(1.0 - smoothstep(w*0.25, w*1.25, 0.5 - f), 0.0, 1.0);
+        // fade toward the text side and the edges
+        float m = smoothstep(0.30, 0.72, vUv.x) * smoothstep(0.0, 0.25, vUv.y) * smoothstep(1.0, 0.75, vUv.y);
+        vec3 a = mix(vec3(0.62,0.58,0.92), vec3(0.50,0.68,0.98), smoothstep(0.4, 1.0, vUv.x + 0.2*sin(v*0.05)));
+        if (uDark > 0.5) a = mix(vec3(0.66,0.62,0.98), vec3(0.48,0.66,1.0), smoothstep(0.4, 1.0, vUv.x));
+        vec3 col = mix(uBg, a, line * m * 0.85);
+        gl_FragColor = vec4(col, 1.0);
+      }`,
+  });
+  mat.extensions = { derivatives: true };
+  const quad = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat);
+  quad.frustumCulled = false; scene.add(quad);
+  renderer.toneMapping = THREE.NoToneMapping;
+  update = (t) => { mat.uniforms.uPh.value = TAU * t; };
+}
+
+window.__banner = {
+  ready: false,
+  /** t in [0,1): loop phase */
+  frame(t) { update(t); renderer.render(scene, camera); },
+};
+await document.fonts.ready;
+window.__banner.frame(0);
+window.__banner.ready = true;
+</script>
+</body>
+</html>
