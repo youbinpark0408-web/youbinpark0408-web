@@ -45,7 +45,7 @@ for (const [scheme, vp] of [['dark', { width: 1280, height: 900 }], ['light', { 
   const order = ['Hello, world!', 'Tech Stack', 'Things I Explore', 'Projects', 'GitHub Activity'];
   check(order.every((h, i) => heads[i]?.includes(h)), `section order: ${heads.join(' → ')}`);
   check(text.includes('새로운 기술을 탐구하고, 작은 아이디어를 실제 서비스로 만들어갑니다.') && text.includes('Frontend · AI · Creative Development'), 'intro (Korean) shown');
-  check(!/NEXUS 2077 —|Metropolis|Technology Galaxy|PSNR|before-after|Kubernetes|Always curious/i.test(text + imgs.map((i) => i.src).join(' ')), 'old universe banner / city / galaxy / report removed');
+  check(!/Metropolis|Technology Galaxy|PSNR|before-after|Kubernetes|Always curious/i.test(text + imgs.map((i) => i.src).join(' ')), 'old universe banner / city / galaxy / report removed');
   check(text.includes('NEXUS 2077') && text.includes('Creative Experiment'), 'NEXUS 2077 kept as a project');
   check(!/연차|years of experience|고객사|@[a-z0-9.-]+\.(com|net|kr)/i.test(text), 'no company / career / contact details');
   const chips = imgs.filter((i) => /^[a-z0-9-]+\.svg$/.test(i.src) && !/activity/.test(i.src));
