@@ -1,10 +1,10 @@
 {
   "user": "youbinpark0408-web",
-  "generatedAt": "2026-12-17T09:42:11.926Z",
+  "generatedAt": "2026-12-18T09:29:00.251Z",
   "source": "graphql",
   "profile": {
     "login": "youbinpark0408-web",
-    "name": null,
+    "name": "Youbin Park",
     "avatarUrl": "https://avatars.githubusercontent.com/u/229416124?v=4",
     "createdAt": "2025-08-30T01:30:34Z",
     "followers": 2,
@@ -1865,6 +1865,11 @@
       "date": "2026-12-17",
       "count": 2,
       "level": 1
+    },
+    {
+      "date": "2026-12-18",
+      "count": 0,
+      "level": 0
     }
   ],
   "repos": [
@@ -1878,8 +1883,8 @@
       "stars": 0,
       "forks": 0,
       "createdAt": "2026-12-14T08:17:36Z",
-      "pushedAt": "2026-12-17T07:02:55Z",
-      "sizeKb": 102769,
+      "pushedAt": "2026-12-17T09:42:13Z",
+      "sizeKb": 102770,
       "primaryLanguage": "TypeScript",
       "topics": [
         "github-actions",
@@ -1895,7 +1900,7 @@
         "HTML": 12678,
         "CSS": 11710
       },
-      "commits": 20
+      "commits": 21
     },
     {
       "name": "guidepage",
@@ -1931,7 +1936,7 @@
       "count": 9
     },
     "firstDay": "2025-12-14",
-    "lastDay": "2026-12-17",
+    "lastDay": "2026-12-18",
     "languages": [
       {
         "name": "JavaScript",
