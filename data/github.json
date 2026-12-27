@@ -1,6 +1,6 @@
 {
   "user": "youbinpark0408-web",
-  "generatedAt": "2026-12-26T09:49:31.827Z",
+  "generatedAt": "2026-12-27T10:09:33.487Z",
   "source": "graphql",
   "profile": {
     "login": "youbinpark0408-web",
@@ -21,41 +21,6 @@
     "privateContributions": 0
   },
   "days": [
-    {
-      "date": "2025-12-21",
-      "count": 0,
-      "level": 0
-    },
-    {
-      "date": "2025-12-22",
-      "count": 0,
-      "level": 0
-    },
-    {
-      "date": "2025-12-23",
-      "count": 0,
-      "level": 0
-    },
-    {
-      "date": "2025-12-24",
-      "count": 0,
-      "level": 0
-    },
-    {
-      "date": "2025-12-25",
-      "count": 0,
-      "level": 0
-    },
-    {
-      "date": "2025-12-26",
-      "count": 0,
-      "level": 0
-    },
-    {
-      "date": "2025-12-27",
-      "count": 0,
-      "level": 0
-    },
     {
       "date": "2025-12-28",
       "count": 0,
@@ -1875,6 +1840,11 @@
       "date": "2026-12-26",
       "count": 0,
       "level": 0
+    },
+    {
+      "date": "2026-12-27",
+      "count": 0,
+      "level": 0
     }
   ],
   "repos": [
@@ -1888,8 +1858,8 @@
       "stars": 0,
       "forks": 0,
       "createdAt": "2026-12-14T08:17:36Z",
-      "pushedAt": "2026-12-25T10:21:49Z",
-      "sizeKb": 102791,
+      "pushedAt": "2026-12-26T09:49:33Z",
+      "sizeKb": 102792,
       "primaryLanguage": "TypeScript",
       "topics": [
         "github-actions",
@@ -1905,7 +1875,7 @@
         "HTML": 12678,
         "CSS": 11710
       },
-      "commits": 29
+      "commits": 30
     },
     {
       "name": "guidepage",
@@ -1940,8 +1910,8 @@
       "date": "2026-12-14",
       "count": 9
     },
-    "firstDay": "2025-12-21",
-    "lastDay": "2026-12-26",
+    "firstDay": "2025-12-28",
+    "lastDay": "2026-12-27",
     "languages": [
       {
         "name": "JavaScript",
