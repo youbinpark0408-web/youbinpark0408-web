@@ -1,6 +1,6 @@
 {
   "user": "youbinpark0408-web",
-  "generatedAt": "2026-12-31T10:42:28.015Z",
+  "generatedAt": "2027-01-01T10:56:54.288Z",
   "source": "graphql",
   "profile": {
     "login": "youbinpark0408-web",
@@ -1865,6 +1865,11 @@
       "date": "2026-12-31",
       "count": 0,
       "level": 0
+    },
+    {
+      "date": "2027-01-01",
+      "count": 0,
+      "level": 0
     }
   ],
   "repos": [
@@ -1878,8 +1883,8 @@
       "stars": 0,
       "forks": 0,
       "createdAt": "2026-12-14T08:17:36Z",
-      "pushedAt": "2026-12-30T10:38:17Z",
-      "sizeKb": 102807,
+      "pushedAt": "2026-12-31T10:42:29Z",
+      "sizeKb": 102809,
       "primaryLanguage": "TypeScript",
       "topics": [
         "github-actions",
@@ -1895,7 +1900,7 @@
         "HTML": 12678,
         "CSS": 11710
       },
-      "commits": 34
+      "commits": 35
     },
     {
       "name": "guidepage",
@@ -1931,7 +1936,7 @@
       "count": 9
     },
     "firstDay": "2025-12-28",
-    "lastDay": "2026-12-31",
+    "lastDay": "2027-01-01",
     "languages": [
       {
         "name": "JavaScript",
@@ -2006,6 +2011,10 @@
       {
         "month": "2026-12",
         "count": 11
+      },
+      {
+        "month": "2027-01",
+        "count": 0
       }
     ],
     "stars": 0,
